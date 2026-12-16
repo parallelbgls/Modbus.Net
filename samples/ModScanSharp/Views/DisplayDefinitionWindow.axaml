@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.DisplayDefinitionWindow"
+        Title="{x:Static svc:MenuConstants.DisplayDefinitionTitle}"
+        Width="360" Height="330"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,2,6,2" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Width" Value="72" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Width" Value="170" />
+            <Setter Property="Height" Value="23" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+    </Window.Styles>
+
+    <!-- parity §4.2（Setup ▸ Data Definition，ID 32792）：标题 `Display Definition`；
+         Slave Address: / Point Type:（四个条目不带冒号）/ Point Address:（裸十进制）/
+         Length: / Scan Rate:（默认 1000）+ Milliseconds / Seconds 单选 / Modbus Data 分组框 / OK·Cancel。 -->
+    <StackPanel Margin="12" Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.SlaveAddressLabel}" Width="96" />
+            <TextBox Text="{Binding SlaveAddressText, Mode=TwoWay}" />
+        </StackPanel>
+
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="8,6">
+            <StackPanel Spacing="6">
+                <TextBlock FontSize="11" FontWeight="Bold" Text="{x:Static svc:MenuConstants.ModbusDataGroup}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.PointTypeLabel}" Width="96" />
+                    <ComboBox ItemsSource="{Binding PointTypes}"
+                              SelectedIndex="{Binding PointTypeIndex, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.PointAddressLabel}" Width="96" />
+                    <TextBox Text="{Binding PointAddressText, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="label" Text="{x:Static svc:ClassicText.LengthLabel}" Width="96" />
+                    <TextBox Text="{Binding LengthText, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.ScanRateLabel}" Width="96" />
+            <TextBox Text="{Binding ScanRateText, Mode=TwoWay}" Width="60" />
+            <RadioButton GroupName="ScanRateUnit" Content="{x:Static svc:MenuConstants.MillisecondsLabel}"
+                         IsChecked="{Binding MillisecondsSelected, Mode=TwoWay}" FontSize="11" />
+            <RadioButton GroupName="ScanRateUnit" Content="{x:Static svc:MenuConstants.SecondsLabel}"
+                         IsChecked="{Binding SecondsSelected, Mode=TwoWay}" FontSize="11" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,4,0,0">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26"
+                    Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

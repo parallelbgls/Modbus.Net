@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>true</IsPackable>
+    <Description>MSpec 协议规范引擎：ANTLR4 双文法前端（对标 Apache PLC4X mspec 1.0）、运行时编解码引擎（STATIC_CALL/checksum/implicit 字段）、AST 校验、文本/JSON 协议基类。内置 modbus.mspec 嵌入资源。</Description>
+    <PackageTags>mspec;plc4x;antlr;codec;protocol;industrial</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Transport.Core\Transport.Core.csproj" />
+    <!-- 测试门面（CompiledCorpus / CompiledProbe）要读 codec 的编译式通道（protected internal）：
+         描述符 / STATIC_CALL 处理器 / 终止谓词 / 字节序的读取出口。 -->
+    <InternalsVisibleTo Include="Transport.MSpec.TestHelpers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- s100 ANTLR parity: Antlr4BuildTasks runs the ANTLR tool (JVM) at build
+         time over the upstream .g4 grammars and emits the C# lexer/parser sources
+         under Generated/. Antlr4.Runtime.Standard is the pure-.NET runtime the
+         generated code links against (no Java at run time). -->
+    <PackageReference Include="Antlr4.Runtime.Standard" Version="4.13.1" />
+    <PackageReference Include="Antlr4BuildTasks" Version="12.14.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Antlr4BuildTasks metadata: Package = -package (C# namespace),
+         AntOutDir = -o (emit into Generated/ so .editorconfig exemptions apply). -->
+    <Antlr4 Include="Generated\MSpec.g4" AntOutDir="Generated" Package="Transport.MSpec.Generated" />
+    <Antlr4 Include="Generated\Expression.g4" AntOutDir="Generated" Package="Transport.MSpec.Generated" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- LogicalName 冻结嵌入资源名：语料已按驱动分子目录（plc4x/modbus/modbus.mspec），
+         默认资源名会带上目录段（…plc4x.modbus.modbus.mspec）；LogicalName 把它钉回
+         Transport.MSpec.Protocols.plc4x.modbus.mspec，与磁盘布局解耦，
+         故 MSpecProtocolRegistry 与守卫测试零改动。 -->
+    <EmbeddedResource Include="Protocols\plc4x\**\*.mspec"
+                      LogicalName="Transport.MSpec.Protocols.plc4x.%(Filename)%(Extension)" />
+    <!-- 服务端声明面语料（二进制封套 profile）：默认命名（无 LogicalName）——
+         声明面按文件名读嵌入资源（MSpecServerDeclaration.LoadEmbedded 的按名匹配），
+         与 plc4x 语料的「资源名冻结」诉求不同：这里的文件名本身就是协议身份。 -->
+    <EmbeddedResource Include="Protocols\transport\**\*.mspec" />
+  </ItemGroup>
+
+</Project>

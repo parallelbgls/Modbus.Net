@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.FontConfigWindow"
+        Title="{x:Static svc:MenuConstants.ViewConfigFont}"
+        Width="320" Height="200"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <StackPanel Margin="10" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Font family:" Width="90" VerticalAlignment="Center" />
+            <TextBox Name="FontFamilyBox" Width="180" Text="{Binding FontFamilyText, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Font size:" Width="90" VerticalAlignment="Center" />
+            <TextBox Name="FontSizeBox" Width="80" Text="{Binding FontSizeText, Mode=TwoWay}" />
+        </StackPanel>
+        <TextBlock Text="{Binding ErrorText}" Foreground="Red"
+                   IsVisible="{Binding HasError}" FontSize="11" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26"
+                    Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

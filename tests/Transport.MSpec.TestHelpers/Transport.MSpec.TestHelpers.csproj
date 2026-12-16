@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\..\src\Transport.MSpec\Transport.MSpec.csproj" />
+  </ItemGroup>
+
+  <!-- plc4x 测试套件（Apache 2.0 同源语料）—— 原样嵌入，供协议接入卡复用。
+       新增套件只需把 XML 拷进 TestVectors/plc4x/<protocol>/，无需改本文件。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="TestVectors\plc4x\**\*.xml" />
+  </ItemGroup>
+
+</Project>

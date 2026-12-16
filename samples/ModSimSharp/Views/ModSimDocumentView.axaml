@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:ModCommon.Services"
+             x:Class="ModSimSharp.Views.ModSimDocumentView"
+             FontFamily="Segoe UI" FontSize="12">
+    <!-- One MDI child document of the slave window: the config row (row 0) and the
+         classic grey data area (row 1). DataContext is a ModSimViewModel; the window
+         shell owns the single server and publishes the union of every document range. -->
+    <UserControl.Styles>
+        <Style Selector="TextBlock.simcell">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="TextBlock.panellabel">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <!-- ══ Config panel (B4, §3.2 ModSim.c/f): THREE-ROW layout on white, no
+             counter box / Reset Ctrs (ModSim has none). Row 1: Device Id label +
+             32x24 box (right area). Row 2: Address label + 64x24 box (left column)
+             + "MODBUS Point Type" label (right area). Row 2.5: ComboBox 199x23.
+             Row 3: Length label + 64x24 box — same x column as Address, row pitch
+             32. Bottom: 480x16 (240,240,240) empty strip (§3.2, purpose unknown —
+             replicated verbatim). Labels: Segoe UI 13 Bold (§5.1). ══ -->
+        <Border Grid.Row="0" Background="White" BorderBrush="#808080" BorderThickness="1" Margin="6,4,6,4" Padding="8,4">
+            <StackPanel>
+                <Grid RowDefinitions="24,8,24,8,24" ColumnDefinitions="Auto,15,64,17,Auto">
+                    <!-- Row 1: Device Id (right area, box column x=284 in the reference) -->
+                    <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" Margin="32,0,0,0">
+                        <TextBlock Classes="panellabel" Text="{x:Static svc:ClassicText.DeviceIdLabel}" VerticalAlignment="Center" Margin="0,0,15,0" />
+                        <TextBox Width="32" Height="24" Text="{Binding DeviceIdText}" VerticalAlignment="Top" />
+                    </StackPanel>
+
+                    <!-- Row 2: Address label + 64x24 box (left); MODBUS Point Type label (right) -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="panellabel" Text="{x:Static svc:ClassicText.AddressLabel}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="2" Width="64" Height="24" Text="{Binding AddressText}" VerticalAlignment="Top" />
+                    <TextBlock Grid.Row="2" Grid.Column="4" Classes="panellabel" Text="{x:Static svc:ClassicText.ModbusPointType}" VerticalAlignment="Center" Margin="32,0,0,0" />
+
+                    <!-- Row 2.5: ComboBox 199x23 — starts 80px right of the edit-box
+                         column (reference x=172 vs edit column x=92), overhangs the
+                         8px gap row (Grid does not clip; row-3 right area is empty). -->
+                    <ComboBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="3"
+                              Width="199" Height="23"
+                              Margin="80,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                              ItemsSource="{Binding PointTypes}"
+                              SelectedIndex="{Binding SelectedPointTypeIndex}" />
+
+                    <!-- Row 3: Length label + 64x24 box — same column as Address, pitch 32 -->
+                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="panellabel" Text="{x:Static svc:ClassicText.LengthLabel}" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="4" Grid.Column="2" Width="64" Height="24" Text="{Binding LengthText}" VerticalAlignment="Top" />
+                </Grid>
+                <!-- §3.2 bottom strip: 480x16 RGB(240,240,240) @(20,181), zero text -->
+                <Border Width="480" Height="16" Background="#F0F0F0"
+                        HorizontalAlignment="Left" Margin="12,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ══ Data area (B5, §4 ModSim column): one classic flowing list of
+             "40001:<00000>" cells (NO space after the colon — §4 pixel verdict)
+             on the original grey (192,192,192) background, inside a 1px pure-black
+             border (§4). HorizontalScrollBarVisibility MUST stay Disabled: Auto
+             gives the WrapPanel infinite width and the list never wraps (the old
+             9700px single-line overflow). Cell geometry: Border Width=144 (entry
+             pitch) x Height=16 (line pitch).
+             B7 (ModSim.d/e): red "* * * NOT CONNECTED! * * *" status line at the
+             top until the server is listening (note: different wording from
+             ModScan!), rendered in the same Consolas 14.5 as the data cells. ══ -->
+        <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="6,0,6,6">
+            <Grid>
+            <ScrollViewer Background="#C0C0C0" IsVisible="{Binding ShowDataGrid}"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock IsVisible="{Binding !IsRunning}"
+                               Text="{x:Static svc:ClassicText.ModSimNotConnectedWarning}"
+                               Foreground="Red" FontFamily="Consolas" FontSize="14.5"
+                               Margin="4,2" />
+                    <ItemsControl ItemsSource="{Binding VisiblePoints}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Double-click opens the classic Write Register dialog (B6).
+                                     Fixed 144x16 cell = §4 entry pitch x line pitch; the
+                                     transparent background keeps the gray data area. -->
+                                <Border Background="Transparent" Width="144" Height="16" Padding="1,0,0,0" DoubleTapped="OnPointDoubleTapped">
+                                    <TextBlock Classes="simcell" Text="{Binding Text}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Display ▸ Show Traffic (parity A11, 参考件实测 2026-12-14): the register
+                 grid is replaced by the slave's received-frame log — one row per request,
+                 leading 3-digit row number, every byte as a bracketed 3-digit decimal
+                 (docs/evidence/modscansim-show-traffic-20261214/). -->
+            <ScrollViewer Background="#C0C0C0" IsVisible="{Binding ShowTraffic}"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding TrafficLines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Classes="simcell" Text="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Headless UI rendering stack. UseWin32 supplies the real IFontManagerImpl
+         (Segoe UI / Consolas / Courier New metrics); UseSkia the rasterizer;
+         UseHeadless the window platform. Order matters — see UiTestApp.cs.
+         NOTE: pixel-level assertions depend on the Windows font stack. -->
+    <PackageReference Include="Avalonia.Headless" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Win32" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Skia" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\ModCommon\ModCommon.csproj" />
+    <ProjectReference Include="..\..\samples\ModScanSharp\ModScanSharp.csproj" />
+    <ProjectReference Include="..\..\samples\ModSimSharp\ModSimSharp.csproj" />
+  </ItemGroup>
+
+</Project>

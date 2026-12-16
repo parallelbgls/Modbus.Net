@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModSimSharp.Views.AboutWindow"
+        Title="{x:Static svc:MenuConstants.AboutModSim}"
+        Width="400" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- Help ▸ About Modsim32...（§4.4 公共行逐字；版本行沿用复刻件既有文案 = 【推断】）。 -->
+    <StackPanel Margin="16" Spacing="3">
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutSimVersion}"
+                   FontWeight="Bold" FontSize="15" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutCopyright}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutLicenseLevel}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutRegisteredTo}" Margin="0,6,0,0" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutRegisteredOem}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutRegisteredDealer}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutWeb}" Margin="0,6,0,0" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutEmail}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutPostalAddress}" />
+        <TextBlock Text="{x:Static svc:MenuConstants.AboutPhone}" />
+        <Button Content="{x:Static svc:MenuConstants.AboutOkButton}"
+                Width="84" Height="26" Margin="0,10,0,0"
+                HorizontalAlignment="Right" Click="OnOk" IsDefault="True" IsCancel="True" />
+    </StackPanel>
+</Window>

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.ColorConfigWindow"
+        Title="{Binding Title}"
+        Width="300" Height="170"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <StackPanel Margin="10" Spacing="8">
+        <TextBlock Text="Color (#RRGGBB):" />
+        <TextBox Name="ColorBox" Text="{Binding ColorHex, Mode=TwoWay}" />
+        <TextBlock Text="{Binding ErrorText}" Foreground="Red"
+                   IsVisible="{Binding HasError}" FontSize="11" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26"
+                    Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

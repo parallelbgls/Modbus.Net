@@ -1,0 +1,186 @@
+body {
+    background-color: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-icon {
+    margin-right: 0.5rem;
+}
+
+.version-badge {
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffc107;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.status-dot.connected {
+    background: #28a745;
+}
+
+.status-dot.error {
+    background: #dc3545;
+}
+
+.hero-section h2 {
+    font-weight: 600;
+    color: #2d3436;
+}
+
+.calc-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    max-width: 800px;
+    border: 1px solid #e9ecef;
+}
+
+.calc-display {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid #e9ecef;
+}
+
+.calc-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.calc-input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.calc-input-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.calc-input {
+    width: 100px;
+    height: 60px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    background: #fff;
+    color: #2d3436;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+.calc-input:focus {
+    border-color: #0984e3;
+    box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.15);
+}
+
+.calc-operator {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #6c757d;
+    padding-bottom: 0.5rem;
+}
+
+.result-group .calc-result {
+    width: 120px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #0984e3, #6c5ce7);
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(9, 132, 227, 0.3);
+}
+
+#calc-message {
+    display: block;
+    min-height: 1.2em;
+}
+
+#calc-message.success {
+    color: #28a745;
+}
+
+#calc-message.error {
+    color: #dc3545;
+}
+
+.poll-log {
+    max-width: 800px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e9ecef;
+}
+
+.poll-log-title {
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.poll-log-content {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: #495057;
+    max-height: 400px;
+    overflow-y: auto;
+    line-height: 1.8;
+}
+
+.poll-log-entry {
+    padding: 0.25rem 0;
+    border-bottom: 1px dashed #f0f0f0;
+}
+
+.poll-log-entry:last-child {
+    border-bottom: none;
+}
+
+.poll-log-time {
+    color: #adb5bd;
+    margin-right: 0.5rem;
+}
+
+.footer {
+    margin-top: auto !important;
+}

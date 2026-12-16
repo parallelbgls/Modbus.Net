@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>true</IsPackable>
+    <Description>Transport Modbus 从站（服务端）：TCP/RTU/ASCII Server + DataStore 数据区，与主站共享同一份 modbus.mspec 的编译式通道，字节级一致；DI 装配 AddModbusServer/AddModbusTcpServer/AddModbusRtuServer/AddModbusAsciiServer。</Description>
+    <PackageTags>modbus;modbus-tcp;modbus-rtu;modbus-ascii;slave;server;simulator;industrial</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\..\..\Transport.MSpec\Transport.MSpec.csproj" />
+    <ProjectReference Include="..\Transport.Modbus\Transport.Modbus.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Transport.Modbus.Server.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:ModbusTool.Master.Converters"
+             x:Class="ModbusTool.Master.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <SimpleTheme />
+    </Application.Styles>
+    <Application.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColorConverter" />
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <conv:InverseBoolConverter x:Key="InverseBoolConverter" />
+        <conv:IntEqualConverter x:Key="IntEqualConverter" />
+        <conv:ObjectNotNullConverter x:Key="ObjectNotNullConverter" />
+        <conv:PauseButtonTextConverter x:Key="PauseButtonTextConverter" />
+        <conv:BoolToInverseConverter x:Key="BoolToInverseConverter" />
+    </Application.Resources>
+</Application>

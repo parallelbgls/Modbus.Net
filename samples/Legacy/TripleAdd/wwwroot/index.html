@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TripleAdd - Transport v2.0</title>
+    <link rel="stylesheet" href="lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">
+                <span class="brand-icon">&#10133;</span> TripleAdd
+                <span class="version-badge">Transport v2.0</span>
+            </span>
+            <span class="navbar-text status-indicator" id="status">
+                <span class="status-dot"></span> Connecting...
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="hero-section text-center mb-4">
+            <h2>Triple Add Calculator</h2>
+            <p class="text-muted">PLC-based arithmetic via Modbus and Transport</p>
+        </div>
+
+        <div class="calc-card mx-auto">
+            <div class="calc-display">
+                <div class="calc-row">
+                    <div class="calc-input-group">
+                        <label for="add1">A</label>
+                        <input type="number" id="add1" class="calc-input" min="0" max="65535" value="0" />
+                    </div>
+                    <span class="calc-operator">+</span>
+                    <div class="calc-input-group">
+                        <label for="add2">B</label>
+                        <input type="number" id="add2" class="calc-input" min="0" max="65535" value="0" />
+                    </div>
+                    <span class="calc-operator">+</span>
+                    <div class="calc-input-group">
+                        <label for="add3">C</label>
+                        <input type="number" id="add3" class="calc-input" min="0" max="65535" value="0" />
+                    </div>
+                    <span class="calc-operator">=</span>
+                    <div class="calc-input-group result-group">
+                        <label>Result</label>
+                        <div class="calc-result" id="result">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="calc-actions text-center mt-3">
+                <button class="btn btn-primary btn-lg px-5" id="btn-calc">
+                    Calculate
+                </button>
+                <div class="mt-2">
+                    <small class="text-muted" id="calc-message"></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="poll-log mx-auto mt-4">
+            <h5 class="poll-log-title">Polling Data</h5>
+            <div id="poll-log" class="poll-log-content"></div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5 py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">Transport v2.0.0 &mdash; TripleAdd Sample</span>
+        </div>
+    </footer>
+
+    <script src="lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

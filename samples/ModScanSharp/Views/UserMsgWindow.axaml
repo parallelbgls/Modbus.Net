@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.UserMsgWindow"
+        Title="{x:Static svc:MenuConstants.UserMsgTitle}"
+        Width="440" Height="300"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- User Msg（parity §4.5）：发自定义命令串、收满整个连接超时时间、结果显示在编辑框；
+         本次发送不计入消息计数器。 -->
+    <StackPanel Margin="10" Spacing="6">
+        <TextBlock Text="{x:Static svc:MenuConstants.UserMsgCommandLabel}" FontSize="11" />
+        <TextBox x:Name="CommandBox" Text="{Binding CommandText, Mode=TwoWay}"
+                 FontFamily="Consolas" FontSize="12" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="SendButton" Content="{x:Static svc:MenuConstants.UserMsgSendButton}"
+                    Width="80" Height="26" Click="OnSend" IsEnabled="{Binding !IsSending}" />
+            <TextBlock Text="{Binding ErrorText}" Foreground="Red" IsVisible="{Binding HasError}"
+                       VerticalAlignment="Center" FontSize="11" />
+        </StackPanel>
+        <TextBlock Text="{x:Static svc:MenuConstants.UserMsgResponseLabel}" FontSize="11" />
+        <TextBox x:Name="ResponseBox" Text="{Binding ResponseText}" IsReadOnly="True"
+                 AcceptsReturn="True" TextWrapping="Wrap" Height="120"
+                 FontFamily="Consolas" FontSize="12" />
+        <Button Content="{x:Static svc:MenuConstants.UserMsgCloseButton}" Width="80" Height="26"
+                HorizontalAlignment="Right" Click="OnClose" />
+    </StackPanel>
+</Window>

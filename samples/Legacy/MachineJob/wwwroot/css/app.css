@@ -1,0 +1,165 @@
+body {
+    background-color: #0d1117;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #c9d1d9;
+}
+
+.brand-icon {
+    margin-right: 0.5rem;
+}
+
+.version-badge {
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffc107;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.status-dot.connected {
+    background: #28a745;
+}
+
+.status-dot.error {
+    background: #dc3545;
+}
+
+.hero-section h2 {
+    font-weight: 600;
+    color: #e6edf3;
+}
+
+.sensor-card {
+    background: #161b22;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #30363d;
+    text-align: center;
+}
+
+.sensor-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.sensor-card .sensor-id {
+    font-size: 0.7rem;
+    color: #8b949e;
+    font-family: monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.sensor-card .sensor-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #c9d1d9;
+    margin: 0.25rem 0 0.5rem;
+}
+
+.sensor-card .sensor-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    margin: 0.5rem 0;
+}
+
+.sensor-card .sensor-value.sensor-positive {
+    color: #58a6ff;
+}
+
+.sensor-card .sensor-value.sensor-negative {
+    color: #f97583;
+}
+
+.sensor-bar-track {
+    height: 4px;
+    background: #21262d;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.sensor-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.sensor-bar-fill.sensor-positive {
+    background: #58a6ff;
+}
+
+.sensor-bar-fill.sensor-negative {
+    background: #f97583;
+}
+
+.poll-log {
+    max-width: 100%;
+    background: #161b22;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid #30363d;
+}
+
+.poll-log-title {
+    font-weight: 600;
+    color: #e6edf3;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #30363d;
+}
+
+.poll-log-content {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #8b949e;
+    max-height: 300px;
+    overflow-y: auto;
+    line-height: 1.8;
+}
+
+.poll-log-entry {
+    padding: 0.25rem 0;
+    border-bottom: 1px dashed #21262d;
+}
+
+.poll-log-entry:last-child {
+    border-bottom: none;
+}
+
+.poll-log-time {
+    color: #484f58;
+    margin-right: 0.5rem;
+}
+
+.footer {
+    margin-top: auto !important;
+    background: #0d1117 !important;
+}
+
+.footer .text-muted {
+    color: #484f58 !important;
+}

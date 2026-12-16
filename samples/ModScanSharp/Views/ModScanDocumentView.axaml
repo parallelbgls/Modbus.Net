@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:ModCommon.Services"
+             xmlns:views="using:ModScanSharp.Views"
+             x:Class="ModScanSharp.Views.ModScanDocumentView"
+             FontFamily="Segoe UI" FontSize="12">
+    <!-- One MDI child document: the poll-definition panel (row 0) and the data /
+         traffic area (row 1). DataContext is a ModScanViewModel — the shell hosts one
+         of these per open document, each with its own engine and counters. -->
+    <UserControl.Styles>
+        <Style Selector="TextBlock.panellabel">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="TextBlock.gridcell">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <!-- ══ Poll definition panel (§3.1, ModScan.i): THREE-ROW layout on white.
+             Row A: Device Id label + 32x24 box (left area), counter box 244x36
+             (1px pure-black border) at right. Row B: Address label + 64x24 box,
+             "MODBUS Point Type" label right. Row C: Length label + 64x24 box,
+             ComboBox 199x23, Reset Ctrs 80x24 OUTSIDE the counter box (bottom
+             right). Address/Length share the edit-box x column, row pitch 32.
+             Labels: Segoe UI 13 Bold (§5.1). A11: no poll controls here. ══ -->
+        <Border Grid.Row="0" Background="White" Margin="6,4,6,4" Padding="8,4">
+            <Grid RowDefinitions="24,8,24,8,24" ColumnDefinitions="Auto,15,64,17,Auto,16,244">
+                <!-- Row A: Device Id (left area) — box top aligns with the counter-box row -->
+                <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" Margin="32,0,0,0">
+                    <TextBlock Classes="panellabel" Text="{x:Static svc:ClassicText.DeviceIdLabel}" VerticalAlignment="Center" Margin="0,0,15,0" />
+                    <TextBox Width="32" Height="24" Text="{Binding DeviceIdText}" VerticalAlignment="Top" />
+                </StackPanel>
+
+                <!-- Counter box: 244x36, 1px pure-black border, two lines at 16px pitch -->
+                <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="6"
+                        Width="244" Height="36" BorderBrush="Black" BorderThickness="1"
+                        Background="White" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,13,0,0">
+                    <Grid RowDefinitions="16,16" Margin="7,1,0,0" VerticalAlignment="Top">
+                        <TextBlock Grid.Row="0" Classes="panellabel" Text="{Binding PollCount, StringFormat='Number of Polls: {0}'}" />
+                        <TextBlock Grid.Row="1" Classes="panellabel" Text="{Binding ValidResponses, StringFormat='Valid Slave Responses: {0}'}" />
+                    </Grid>
+                </Border>
+
+                <!-- Row B: Address label + 64x24 box; MODBUS Point Type label right -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Classes="panellabel" Text="{x:Static svc:ClassicText.AddressLabel}" VerticalAlignment="Center" />
+                <TextBox Grid.Row="2" Grid.Column="2" Width="64" Height="24" Text="{Binding AddressText}" VerticalAlignment="Top" />
+                <!-- Hex Addresses hint: the reference prints "(HEX)" right under the
+                     Address box when the option is on, and the digits are then read as
+                     hexadecimal (docs/modscansim-parity.md §7.1). -->
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="{x:Static svc:ClassicText.HexAddressesHint}"
+                           FontFamily="Segoe UI" FontSize="7" Foreground="Black" Margin="2,-3,0,0"
+                           VerticalAlignment="Top" IsVisible="{Binding HexAddresses}" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Classes="panellabel" Text="{x:Static svc:ClassicText.ModbusPointType}" VerticalAlignment="Center" />
+
+                <!-- Row C: Length label + 64x24 box; ComboBox 199x23; Reset Ctrs
+                     80x24 OUTSIDE the counter box at its bottom right (§3.1) -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Classes="panellabel" Text="{x:Static svc:ClassicText.LengthLabel}" VerticalAlignment="Center" />
+                <TextBox Grid.Row="4" Grid.Column="2" Width="64" Height="24" Text="{Binding LengthText}" VerticalAlignment="Top" />
+                <ComboBox Grid.Row="4" Grid.Column="4" Width="199" Height="23" VerticalAlignment="Top"
+                          ItemsSource="{Binding PointTypes}"
+                          SelectedIndex="{Binding SelectedPointTypeIndex}" />
+                <Button Grid.Row="4" Grid.Column="6" Content="{x:Static svc:ClassicText.ResetCtrs}"
+                        Command="{Binding ResetCountersCommand}"
+                        Width="80" Height="24" Margin="106,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        FontSize="11" Padding="0" />
+            </Grid>
+        </Border>
+
+        <!-- ══ Data area (§4, ModScan.i): classic gray (192,192,192) background,
+             black Consolas 14 cells on a 128px entry pitch / 13px line pitch
+             grid (column-major: ColumnGridPanel fills 12 rows per column before
+             the next column starts — parity §7.1). A6 (ModScan.h/m):
+             red "** Device NOT CONNECTED! **" warning line at the top of the
+             data area until a connection exists. ══ -->
+        <ScrollViewer Grid.Row="1" x:Name="DataArea" Background="{Binding BackgroundBrush}" Margin="6,0,6,6"
+                      IsVisible="{Binding ShowData}"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- `Slave Response Timeout` 判超时的那一行（参考件实拍：红字
+                     `** MODBUS Message TIME-OUT **`，Polls 照常递增、Valid Slave Responses 不增）。
+                     成功的一轮把文本清空 ⇒ 横幅消失（T2500-TO5000 的对照）。 -->
+                <TextBlock IsVisible="{Binding HasPollError}"
+                           Text="{Binding PollErrorText}"
+                           IsHitTestVisible="False"
+                           Foreground="Red" FontFamily="Consolas" FontSize="14"
+                           Margin="4,2" />
+                <TextBlock IsVisible="{Binding !IsConnected}"
+                           Text="{x:Static svc:ClassicText.ModScanNotConnectedWarning}"
+                           IsHitTestVisible="False"
+                           Foreground="Red" FontFamily="Consolas" FontSize="14"
+                           Margin="4,2" />
+                <!-- Show Traffic (Setup ▸ Display Options): the raw frame stream
+                     replaces the data points; polling keeps running. -->
+                <ItemsControl ItemsSource="{Binding TrafficLines}" IsVisible="{Binding ShowTraffic}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Classes="gridcell" Text="{Binding}"
+                                       Foreground="{Binding DataContext.ForegroundBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       FontFamily="{Binding DataContext.DataFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding Points}" IsVisible="{Binding ShowDataGrid}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <views:ColumnGridPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Double-click opens the classic Write Register dialog (A4).
+                                 Fixed 128x13 cell = §4 entry pitch x line pitch; the
+                                 transparent background keeps the gray data area. -->
+                            <Border Background="Transparent" Width="128" Height="13" Padding="3,0,0,0" DoubleTapped="OnPointDoubleTapped">
+                                <TextBlock Classes="gridcell" Text="{Binding Text}"
+                                           Foreground="{Binding DataContext.ForegroundBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           FontFamily="{Binding DataContext.DataFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+</UserControl>

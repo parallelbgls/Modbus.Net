@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.ForceCoilsWindow"
+        Title="{x:Static svc:MenuConstants.ForceCoilsTitle}"
+        Width="300" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </Window.Styles>
+
+    <StackPanel Margin="12" Spacing="8">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{x:Static svc:MenuConstants.SlaveDeviceLabel}" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="NodeBox" Margin="0,2" Text="{Binding NodeText, Mode=TwoWay}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{x:Static svc:MenuConstants.AddressFieldLabel}" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="AddressBox" Margin="0,2" Text="{Binding AddressText, Mode=TwoWay}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="{x:Static svc:MenuConstants.NumberOfPointsLabel}" />
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="CountBox" Margin="0,2" Text="{Binding CountText, Mode=TwoWay}" />
+        </Grid>
+        <TextBlock Text="{Binding ErrorText}" Foreground="Red" IsVisible="{Binding HasError}" FontSize="11" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

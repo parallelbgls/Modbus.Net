@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.MaskWriteWindow"
+        Title="{x:Static svc:MenuConstants.MaskWriteTitle}"
+        Width="365" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Width" Value="70" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </Window.Styles>
+
+    <!-- Mask Write Register（parity §4.5，实测 ID 32825 / maskwrite.tree.txt）：
+         Node: / Address: + AND Mask / OR Mask 各 16 个位 + Update / Cancel。 -->
+    <StackPanel Margin="10" Spacing="8">
+        <Grid ColumnDefinitions="60,80" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{x:Static svc:MenuConstants.NodeFieldLabel}" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="NodeBox" Text="{Binding NodeText, Mode=TwoWay}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{x:Static svc:MenuConstants.AddressFieldLabel}" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="AddressBox" Text="{Binding AddressText, Mode=TwoWay}" />
+        </Grid>
+
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="6">
+            <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock FontWeight="Bold" FontSize="11" Text="{x:Static svc:MenuConstants.AndMaskGroup}" />
+                    <TextBlock Grid.Column="1" Text="{Binding AndMaskHex}" FontFamily="Consolas" FontSize="11" />
+                </Grid>
+                <!-- 16 个位（4-4-4-4 分组，每组半字节；位权文字 8/4/2/1，位 15 在左）。 -->
+                <ItemsControl ItemsSource="{Binding AndNibbles}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding WeightLabel}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                  Padding="0" MinWidth="16" FontSize="10" ToolTip.Tip="{Binding BitLabel}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="6">
+            <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock FontWeight="Bold" FontSize="11" Text="{x:Static svc:MenuConstants.OrMaskGroup}" />
+                    <TextBlock Grid.Column="1" Text="{Binding OrMaskHex}" FontFamily="Consolas" FontSize="11" />
+                </Grid>
+                <!-- 16 个位（4-4-4-4 分组，每组半字节；位权文字 8/4/2/1，位 15 在左）。 -->
+                <ItemsControl ItemsSource="{Binding OrNibbles}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding WeightLabel}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                  Padding="0" MinWidth="16" FontSize="10" ToolTip.Tip="{Binding BitLabel}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding ErrorText}" Foreground="Red" IsVisible="{Binding HasError}" FontSize="11" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="{x:Static svc:MenuConstants.MaskWriteUpdateButton}" Width="80" Height="26" Click="OnUpdate" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="RJCP.SerialPortStream" Version="3.0.5" />
+    <PackageReference Include="RJCP.SerialPortStream.Virtual" Version="3.0.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 配置驱动加载的端到端锁直接喂**仓里的真实样例**（不复制一份到测试内，避免与样例漂移）。 -->
+    <None Include="..\..\samples\BasicRead\appsettings.json"
+          Link="samples\BasicRead\appsettings.json"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\..\src\protocols\Modbus\Transport.Modbus\Transport.Modbus.csproj" />
+    <ProjectReference Include="..\..\src\protocols\Modbus\Transport.Modbus.Server\Transport.Modbus.Server.csproj" />
+    <ProjectReference Include="..\..\samples\ModbusTool\ModbusTool.Shared\ModbusTool.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

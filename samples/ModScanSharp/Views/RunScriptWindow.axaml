@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.RunScriptWindow"
+        Title="{x:Static svc:MenuConstants.RunScriptTitle}"
+        Width="580" Height="430"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- Run Script（parity §5）：CSV 测试脚本 + 单步/循环执行 + 结果日志文件。
+         控件表参考件未取证（§A A4/A6）→ 字段名/按钮文字为推断（全部走 MenuConstants）。 -->
+    <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,*,Auto" ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static svc:MenuConstants.RunScriptScriptFileLabel}"
+                   VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="ScriptPathBox"
+                 Text="{Binding ScriptPath, Mode=TwoWay}" FontSize="11" Margin="0,2" />
+        <Button Grid.Row="0" Grid.Column="2" x:Name="ScriptBrowseButton"
+                Content="{x:Static svc:MenuConstants.RunScriptBrowseButton}"
+                Width="86" Height="24" Click="OnBrowseScript" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static svc:MenuConstants.RunScriptLogFileLabel}"
+                   VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="LogPathBox"
+                 Text="{Binding LogPath, Mode=TwoWay}" FontSize="11" Margin="0,0,0,2" />
+        <Button Grid.Row="1" Grid.Column="2" x:Name="LogBrowseButton"
+                Content="{x:Static svc:MenuConstants.RunScriptBrowseButton}"
+                Width="86" Height="24" Click="OnBrowseLog" />
+
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8" Margin="0,4,0,4">
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ErrorText}" Foreground="Red" IsVisible="{Binding HasError}"
+                       VerticalAlignment="Center" FontSize="11" />
+        </StackPanel>
+
+        <ListBox Grid.Row="3" Grid.ColumnSpan="3" x:Name="ResultsBox"
+                 ItemsSource="{Binding ResultLines}"
+                 FontFamily="Consolas" FontSize="11" />
+
+        <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Spacing="6" Margin="0,8,0,0">
+            <Button x:Name="RunButton" Content="{x:Static svc:MenuConstants.RunScriptRunButton}"
+                    Width="80" Height="26" Click="OnRun" IsEnabled="{Binding !IsRunning}" />
+            <Button x:Name="StepButton" Content="{x:Static svc:MenuConstants.RunScriptStepButton}"
+                    Width="80" Height="26" Click="OnStep" IsEnabled="{Binding !IsRunning}" />
+            <Button x:Name="LoopButton" Content="{x:Static svc:MenuConstants.RunScriptLoopButton}"
+                    Width="80" Height="26" Click="OnLoop" IsEnabled="{Binding !IsRunning}" />
+            <Button x:Name="CloseButton" Content="{x:Static svc:MenuConstants.RunScriptCloseButton}"
+                    Width="80" Height="26" Click="OnClose" />
+        </StackPanel>
+    </Grid>
+</Window>

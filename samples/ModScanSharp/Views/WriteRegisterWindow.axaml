@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.WriteRegisterWindow"
+        Title="{x:Static svc:ClassicText.WriteRegisterTitle}"
+        Width="310" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </Window.Styles>
+
+    <!-- Classic Write Register dialog (ModScan.j/k, ModSim.g/h).
+         ModScan variant: Node:/Address:/Value: + Update/Cancel.
+         ModSim variant (MasterWrite=false): Address:/Value: + Auto Simulation. -->
+    <StackPanel Margin="12" Spacing="8">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label"
+                       Text="{x:Static svc:ClassicText.NodeLabel}"
+                       IsVisible="{Binding MasterWrite}" />
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="NodeBox" Margin="0,2"
+                     Text="{Binding NodeText}" IsVisible="{Binding MasterWrite}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Classes="label"
+                       Text="{x:Static svc:ClassicText.AddressLabel}" />
+            <TextBox Grid.Row="1" Grid.Column="1" x:Name="AddressBox" Margin="0,2"
+                     Text="{Binding AddressText}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label"
+                       Text="{x:Static svc:ClassicText.ValueLabel}" />
+            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ValueBox" Margin="0,2"
+                     Text="{Binding ValueText}" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="{x:Static svc:ClassicText.UpdateButton}"
+                    Width="90" Height="26" Click="OnUpdate" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}"
+                    Width="90" Height="26" Click="OnCancel" />
+            <!-- ModSim only: toggle automatic value simulation -->
+            <Button Content="{x:Static svc:ClassicText.AutoSimulationButton}"
+                    Height="26" Click="OnAutoSimulation"
+                    IsVisible="{Binding !MasterWrite}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

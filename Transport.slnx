@@ -1,0 +1,41 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Transport.Core/Transport.Core.csproj" />
+    <Project Path="src/Transport.MSpec.CodeGen/Transport.MSpec.CodeGen.csproj" />
+    <Project Path="src/Transport.MSpec/Transport.MSpec.csproj" />
+  </Folder>
+  <Folder Name="/src/protocols/Modbus/">
+    <Project Path="src/protocols/Modbus/Transport.Modbus.Server/Transport.Modbus.Server.csproj" />
+    <Project Path="src/protocols/Modbus/Transport.Modbus/Transport.Modbus.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Transport.Core.Tests/Transport.Core.Tests.csproj" />
+    <Project Path="tests/Transport.Integration.Tests/Transport.Integration.Tests.csproj" />
+    <Project Path="tests/Transport.MSpec.TestHelpers/Transport.MSpec.TestHelpers.csproj" />
+    <Project Path="tests/Transport.MSpec.Tests/Transport.MSpec.Tests.csproj" />
+    <Project Path="tests/Transport.ModScanSim.Tests/Transport.ModScanSim.Tests.csproj" />
+    <Project Path="tests/Transport.ModScanSim.UiTests/Transport.ModScanSim.UiTests.csproj" />
+    <Project Path="tests/Transport.ModbusTool.Tests/Transport.ModbusTool.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/protocols/Modbus/">
+    <Project Path="tests/protocols/Modbus/Transport.Modbus.Server.Tests/Transport.Modbus.Server.Tests.csproj" />
+    <Project Path="tests/protocols/Modbus/Transport.Modbus.Tests/Transport.Modbus.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/BasicRead/BasicRead.csproj" />
+    <Project Path="samples/ModCommon/ModCommon.csproj" />
+    <Project Path="samples/ModScanSharp/ModScanSharp.csproj" />
+    <Project Path="samples/ModSimSharp/ModSimSharp.csproj" />
+    <Project Path="samples/ModbusTcpToRtu/ModbusTcpToRtu.csproj" />
+    <Project Path="samples/ModbusTool/ModbusTool.Master/ModbusTool.Master.csproj" />
+    <Project Path="samples/ModbusTool/ModbusTool.Shared/ModbusTool.Shared.csproj" />
+    <Project Path="samples/ModbusTool/ModbusTool.Slave/ModbusTool.Slave.csproj" />
+    <Project Path="samples/ModbusUtils/ModbusUtils.csproj" />
+  </Folder>
+  <Folder Name="/samples/Legacy/">
+    <Project Path="samples/Legacy/AnyType/AnyType.csproj" />
+    <Project Path="samples/Legacy/CrossLamp/CrossLamp.csproj" />
+    <Project Path="samples/Legacy/MachineJob/MachineJob.csproj" />
+    <Project Path="samples/Legacy/TripleAdd/TripleAdd.csproj" />
+  </Folder>
+</Solution>

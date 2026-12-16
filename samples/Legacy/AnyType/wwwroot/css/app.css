@@ -1,0 +1,130 @@
+body {
+    background-color: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-icon {
+    margin-right: 0.5rem;
+}
+
+.version-badge {
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.2rem 0.5rem;
+    border-radius: 1rem;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffc107;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.status-dot.connected {
+    background: #28a745;
+}
+
+.status-dot.error {
+    background: #dc3545;
+}
+
+.hero-section h2 {
+    font-weight: 600;
+    color: #2d3436;
+}
+
+.data-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #e9ecef;
+}
+
+.data-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.data-card .card-id {
+    font-size: 0.75rem;
+    color: #6c757d;
+    font-family: monospace;
+}
+
+.data-card .card-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2d3436;
+    margin: 0.25rem 0;
+}
+
+.data-card .card-address {
+    font-size: 0.8rem;
+    color: #636e72;
+    font-family: monospace;
+}
+
+.data-card .card-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0984e3;
+    margin-top: 0.5rem;
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+}
+
+.data-card .card-value.bool-true {
+    color: #00b894;
+}
+
+.data-card .card-value.bool-false {
+    color: #d63031;
+}
+
+.type-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 1rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.type-badge.uint16, .type-badge.uint32, .type-badge.uint8 {
+    background: #dfe6e9;
+    color: #2d3436;
+}
+
+.type-badge.int16, .type-badge.int32 {
+    background: #ffeaa7;
+    color: #6c5ce7;
+}
+
+.type-badge.float32 {
+    background: #81ecec;
+    color: #006266;
+}
+
+.type-badge.bool {
+    background: #fab1a0;
+    color: #d63031;
+}
+
+.footer {
+    margin-top: auto !important;
+}

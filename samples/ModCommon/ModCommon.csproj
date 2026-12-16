@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ModCommon</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\..\src\protocols\Modbus\Transport.Modbus\Transport.Modbus.csproj" />
+    <ProjectReference Include="..\..\src\protocols\Modbus\Transport.Modbus.Server\Transport.Modbus.Server.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\ModCommon\ModCommon.csproj" />
+    <ProjectReference Include="..\..\samples\ModScanSharp\ModScanSharp.csproj" />
+    <ProjectReference Include="..\..\samples\ModSimSharp\ModSimSharp.csproj" />
+  </ItemGroup>
+
+  <!-- The shipped .axaml views are copied next to the test assembly so the
+       UI-replica structure (menu order, verbatim wording, x:Static constant
+       usage) can be locked by AxamlStructureLockTests. Avalonia views cannot
+       be rendered inside a unit test, so the source XML itself is the
+       assertion target. NOTE: MSBuild globs do not traverse "..", so the
+       samples root is normalised to an absolute path first. -->
+  <PropertyGroup>
+    <ModScanSimSamplesRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\samples\'))</ModScanSimSamplesRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(ModScanSimSamplesRoot)ModScanSharp\Views\*.axaml" LinkBase="axaml\ModScanSharp" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(ModScanSimSamplesRoot)ModSimSharp\Views\*.axaml" LinkBase="axaml\ModSimSharp" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\*.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

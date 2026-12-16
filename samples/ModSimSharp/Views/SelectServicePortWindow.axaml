@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModSimSharp.Views.SelectServicePortWindow"
+        Title="{x:Static svc:ClassicText.SelectServicePortTitle}"
+        Width="330" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+    </Window.Styles>
+
+    <!-- Classic "Select Service Port" dialog (ModSim.e). Menu-triggered:
+         Connection ▸ Connect ▸ Modbus/TCP Svr → this dialog → OK listens. -->
+    <StackPanel Margin="14" Spacing="10">
+        <TextBlock Text="{x:Static svc:ClassicText.ModbusTcpServicePortLabel}" />
+        <TextBox x:Name="PortBox" Text="{x:Static svc:ClassicText.DefaultServicePort}" Width="120"
+                 HorizontalAlignment="Left" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="{x:Static svc:ClassicText.OkButton}"
+                    Width="84" Height="26" Click="OnOk" IsDefault="True" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}"
+                    Width="84" Height="26" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

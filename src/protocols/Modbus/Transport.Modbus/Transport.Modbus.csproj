@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>true</IsPackable>
+    <Description>Transport Modbus 主站协议：TCP/RTU/ASCII 编解码（modbus.mspec 编译式通道，rootType=ModbusADU）+ ModbusDevice 设备抽象 + 配置驱动 DI 装配（AddModbus/AddModbusTcp/AddModbusRtu/AddModbusAscii）。</Description>
+    <PackageTags>modbus;modbus-tcp;modbus-rtu;modbus-ascii;plc;industrial;master</PackageTags>
+    <!-- 编译式通道：把 modbus.mspec 编译成 <namespace>|<class>|<rootTypeName> 的 C# 代码
+         （生成物不入库）。未设本属性的工程生成行为零变化。 -->
+    <MSpecCompiledCodec>Transport.Modbus.Codec|ModbusCompiledCodec|ModbusADU</MSpecCompiledCodec>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\..\..\Transport.MSpec\Transport.MSpec.csproj" />
+    <ProjectReference Include="..\..\..\Transport.MSpec.CodeGen\Transport.MSpec.CodeGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\..\Transport.MSpec\Protocols\plc4x\modbus\modbus.mspec" />
+    <!-- 服务端声明面（二进制封套）：与 modbus.mspec 一起进 CodeGen 的合并校验 ——
+         commandPath 逐段走 AST，语料里 functionFlag 改名 / 挪层 ⇒ MSPEC100 ⇒ dotnet build 失败。
+         声明本体由 Transport.Modbus.Server 运行期读嵌入资源消费。 -->
+    <AdditionalFiles Include="..\..\..\Transport.MSpec\Protocols\transport\modbus-server.mspec" />
+    <CompilerVisibleProperty Include="MSpecCompiledCodec" />
+    <!-- 冻结副本回归要用同一个 STATIC_CALL 处理器（CRC/LRC 走编译式 EncodeType 通道）驱动
+         descriptor，处理器在协议工程内是 internal（先例：Transport.Core 对本仓测试的 IVT）。 -->
+    <InternalsVisibleTo Include="Transport.Modbus.Tests" />
+    <!-- Modbus ASCII 文本外壳（':' + hex + CR LF）的唯一实现在 ModbusAsciiHexFraming；
+         从站服务端 Transport.Modbus.Server 复用同一份，不再各自维护一套 hex 折叠。 -->
+    <InternalsVisibleTo Include="Transport.Modbus.Server" />
+    <!-- ASCII hex 外壳折叠与编译式通道要素应用服务端声明面路径：声明面真的在跑的
+         取证必须能独立重放一次声明面运行时。 -->
+    <InternalsVisibleTo Include="Transport.Modbus.Server.Tests" />
+    <!-- 分析器在编译器进程里解析语料，需要 ANTLR 运行时随分析器一起加载
+         （先例：私有仓 Transport.Modbus 与本仓其它 Analyzer 工程）。 -->
+    <Analyzer Include="..\..\..\Transport.MSpec.CodeGen\bin\$(Configuration)\netstandard2.0\Antlr4.Runtime.Standard.dll" />
+  </ItemGroup>
+
+</Project>

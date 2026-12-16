@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModSimSharp.Views.ConnectionStatusCountersWindow"
+        Title="{x:Static svc:MenuConstants.ConnectionStatusCountersTitle}"
+        Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- ModSim Connection ▸ Status → `Connection Status Counters`（实测 2026-12-14，
+         docs/evidence/modscansim-a13-20261214/modsim32-connection-status-dialog.txt）。
+         只有计数：modbus/TCP: 与 COMM 1:…COMM 9: 两列 Valid Messages / Invalid CRCs + Reset / Cancel。 -->
+    <StackPanel Margin="12" Spacing="8">
+        <Grid ColumnDefinitions="120,120,120">
+            <TextBlock Grid.Column="1" Text="{x:Static svc:MenuConstants.ConnectionStatusValidMessages}" />
+            <TextBlock Grid.Column="2" Text="{x:Static svc:MenuConstants.ConnectionStatusInvalidCrcs}" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Channels}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="120,120,120" Margin="0,1">
+                        <TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding ValidMessages}" IsReadOnly="True"
+                                 Height="20" Margin="0,0,4,0" />
+                        <TextBox Grid.Column="2" Text="{Binding InvalidCrcs}" IsReadOnly="True"
+                                 Height="20" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="{x:Static svc:MenuConstants.ConnectionStatusResetButton}"
+                    Command="{Binding ResetCountersCommand}" Width="84" Height="26" />
+            <Button Content="{x:Static svc:MenuConstants.ConnectionStatusCancelButton}"
+                    Width="84" Height="26" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

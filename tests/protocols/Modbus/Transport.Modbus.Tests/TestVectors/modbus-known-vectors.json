@@ -1,0 +1,214 @@
+[
+  {
+    "CaseName": "ModbusPDUReadCoilsRequest",
+    "FunctionCode": 1,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["01", "00", "00", "00", "0A"],
+    "ExpectedFields": {
+      "startingAddress": 0,
+      "quantity": 10
+    },
+    "Description": "FC01 Read 10 coils from address 0",
+    "Request": {
+      "FunctionCode": 1,
+      "SlaveAddress": 1,
+      "StartAddress": 0,
+      "Quantity": 10
+    }
+  },
+  {
+    "CaseName": "ModbusPDUReadCoilsResponse",
+    "FunctionCode": 1,
+    "IsResponse": true,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["01", "02", "FF", "00"],
+    "ExpectedFields": {},
+    "Description": "FC01 Read Coils response with 2 bytes"
+  },
+  {
+    "CaseName": "ModbusPDUReadDiscreteInputsRequest",
+    "FunctionCode": 2,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["02", "00", "00", "00", "0A"],
+    "ExpectedFields": {
+      "startingAddress": 0,
+      "quantity": 10
+    },
+    "Description": "FC02 Read 10 discrete inputs from address 0",
+    "Request": {
+      "FunctionCode": 2,
+      "SlaveAddress": 1,
+      "StartAddress": 0,
+      "Quantity": 10
+    }
+  },
+  {
+    "CaseName": "ModbusPDUReadHoldingRegistersRequest",
+    "FunctionCode": 3,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["03", "00", "64", "00", "03"],
+    "ExpectedFields": {
+      "startingAddress": 100,
+      "quantity": 3
+    },
+    "Description": "FC03 Read 3 holding registers from address 100",
+    "Request": {
+      "FunctionCode": 3,
+      "SlaveAddress": 1,
+      "StartAddress": 100,
+      "Quantity": 3
+    }
+  },
+  {
+    "CaseName": "ModbusPDUReadHoldingRegistersResponse",
+    "FunctionCode": 3,
+    "IsResponse": true,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["03", "06", "00", "64", "00", "C8", "01", "2C"],
+    "ExpectedFields": {},
+    "Description": "FC03 Read 3 registers response with values 100, 200, 300"
+  },
+  {
+    "CaseName": "ModbusPDUReadInputRegistersRequest",
+    "FunctionCode": 4,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["04", "00", "00", "00", "02"],
+    "ExpectedFields": {
+      "startingAddress": 0,
+      "quantity": 2
+    },
+    "Description": "FC04 Read 2 input registers from address 0",
+    "Request": {
+      "FunctionCode": 4,
+      "SlaveAddress": 1,
+      "StartAddress": 0,
+      "Quantity": 2
+    }
+  },
+  {
+    "CaseName": "ModbusPDUWriteSingleCoilRequest",
+    "FunctionCode": 5,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["05", "00", "05", "FF", "00"],
+    "ExpectedFields": {
+      "address": 5,
+      "value": 65280
+    },
+    "Description": "FC05 Write single coil ON at address 5",
+    "Request": {
+      "FunctionCode": 5,
+      "SlaveAddress": 1,
+      "StartAddress": 5,
+      "Quantity": 1,
+      "WriteData": ["FF", "00"]
+    }
+  },
+  {
+    "CaseName": "ModbusPDUWriteSingleRegisterRequest",
+    "FunctionCode": 6,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["06", "00", "0A", "00", "64"],
+    "ExpectedFields": {
+      "address": 10,
+      "value": 100
+    },
+    "Description": "FC06 Write single register value 100 at address 10",
+    "Request": {
+      "FunctionCode": 6,
+      "SlaveAddress": 1,
+      "StartAddress": 10,
+      "Quantity": 1,
+      "WriteData": ["00", "64"]
+    }
+  },
+  {
+    "CaseName": "ModbusPDUWriteMultipleCoilsRequest",
+    "FunctionCode": 15,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["0F", "00", "00", "00", "08", "01", "55"],
+    "ExpectedFields": {
+      "startingAddress": 0,
+      "quantity": 8
+    },
+    "Description": "FC0F Write 8 coils starting at address 0 with pattern 0x55",
+    "Request": {
+      "FunctionCode": 15,
+      "SlaveAddress": 1,
+      "StartAddress": 0,
+      "Quantity": 8,
+      "WriteData": ["55"]
+    }
+  },
+  {
+    "CaseName": "ModbusPDUWriteMultipleHoldingRegistersRequest",
+    "FunctionCode": 16,
+    "IsResponse": false,
+    "IsError": false,
+    "Transport": "Tcp",
+    "HexBytes": ["10", "00", "0A", "00", "02", "04", "00", "64", "00", "C8"],
+    "ExpectedFields": {
+      "startingAddress": 10,
+      "quantity": 2
+    },
+    "Description": "FC10 Write 2 registers starting at address 10 with values 100 and 200",
+    "Request": {
+      "FunctionCode": 16,
+      "SlaveAddress": 1,
+      "StartAddress": 10,
+      "Quantity": 2,
+      "WriteData": ["00", "64", "00", "C8"]
+    }
+  },
+  {
+    "CaseName": "ModbusPDUError",
+    "FunctionCode": 1,
+    "IsResponse": true,
+    "IsError": true,
+    "Transport": "Tcp",
+    "HexBytes": ["81", "02"],
+    "ExpectedFields": {
+      "exceptionCode": 2
+    },
+    "Description": "Error response: FC01 with Illegal Data Address"
+  },
+  {
+    "CaseName": "ModbusPDUError",
+    "FunctionCode": 3,
+    "IsResponse": true,
+    "IsError": true,
+    "Transport": "Tcp",
+    "HexBytes": ["83", "01"],
+    "ExpectedFields": {
+      "exceptionCode": 1
+    },
+    "Description": "Error response: FC03 with Illegal Function"
+  },
+  {
+    "CaseName": "ModbusPDUError",
+    "FunctionCode": 6,
+    "IsResponse": true,
+    "IsError": true,
+    "Transport": "Tcp",
+    "HexBytes": ["86", "03"],
+    "ExpectedFields": {
+      "exceptionCode": 3
+    },
+    "Description": "Error response: FC06 with Illegal Data Value"
+  }
+]

@@ -1,0 +1,34 @@
+<Project>
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <!-- 版本口径：技术预览（TP）阶段。🔴 `Version` / `PackageVersion` 必须是合法 NuVer——
+         带负号次版本的字面串（形如 `2.-1.0-*`）在**还原阶段**就报 error MSB4181，
+         即使 `IsPackable=false` 也一样炸 `dotnet build`（NuGet 项目模型必须解析版本），
+         整解决方案与 CI 随之全红。对外想表达的字面串只走文档/展示口径，不占用构建属性。 -->
+    <Version>2.0.0-technicalpreview1</Version>
+
+    <!-- NuGet 打包：默认关闭（samples/tests/analyzer 不打包），
+         4 个库项目在各自 csproj 中显式 IsPackable=true 并补 Description。 -->
+    <IsPackable>false</IsPackable>
+
+    <!-- 共享包元数据（PackageId 默认取程序集名） -->
+    <Authors>parallelbgls</Authors>
+    <Company>parallelbgls</Company>
+    <Copyright>Copyright (c) parallelbgls 2014-2026</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <!-- 发布 URL = 最终目标名 Transport（用户裁决 2026-10-15：先按最终目标名落，GitHub 尚未实际改名，
+         本提交亦未推送 ⇒ 不影响实际可访问性；推送与冲突后议）。终态事实：远端当前仍为
+         `parallelbgls/Modbus.Net`（2026-10-13 实测 api.github.com → name=Modbus.Net, default_branch=dev），
+         故下面两个 URL 指向的目标路径现返回 404、仓库 git remote 仍指旧地址；重定向只在远端真更名后成立，
+         届时以实际地址复核本二值。另：GitHub 已存在第三方 `Transport` 仓（≈1.0k stars，archived
+         2026-08-28，非 parallelbgls 账号，用户报告 2026-10-15）——owner 不同
+         故 URL 路径不冲突，但同名检索/品牌混淆风险已知。详见 CHANGELOG.md 历史说明。 -->
+    <PackageProjectUrl>https://github.com/parallelbgls/Transport</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/parallelbgls/Transport</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+</Project>

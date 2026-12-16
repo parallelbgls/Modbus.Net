@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <NoWarn>$(NoWarn);RS1035</NoWarn>
+    <!-- 分析器在编译进程内解析语料时必须能加载 Antlr4.Runtime.Standard：
+         Roslyn 的分析器加载上下文只探测分析器自身所在目录，因此依赖要跟着
+         CodeGen.dll 一起复制过去。 -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.1.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" PrivateAssets="all" />
+    <!-- 编译式通道（opt-in）在分析器进程内解析语料：ANTLR 前端随本工程现场生成。
+         分析器不能依赖 Transport.MSpec 的 Generated/*.cs（gitignore 的构建产物，
+         全新克隆可能先编分析器），所以从同一批 .g4 重新生成同一命名空间。 -->
+    <PackageReference Include="Antlr4.Runtime.Standard" Version="4.13.1" />
+    <PackageReference Include="Antlr4BuildTasks" Version="12.14.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Antlr4 Include="..\Transport.MSpec\Generated\MSpec.g4" Package="Transport.MSpec.Generated" />
+    <Antlr4 Include="..\Transport.MSpec\Generated\Expression.g4" Package="Transport.MSpec.Generated" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Transport.MSpec\Parser\MSpecParseException.cs" Link="Parser\MSpecParseException.cs" />
+    <Compile Include="..\Transport.MSpec\Ast\MSpecAst.cs" Link="Ast\MSpecAst.cs" />
+    <Compile Include="..\Transport.MSpec\Ast\Expressions.cs" Link="Ast\Expressions.cs" />
+    <!-- 语料解析栈（与 Transport.MSpec 同源）：编译式通道在生成期就要拿到 AST。
+         帧面原语的解析期闸由 MSpecParser 直接调用，必须一起链入；
+         跨语料同名类型判定（MSpecTypeShapeComparer / MSpecCorpusTypeDuplicates）
+         是合并解析的判据，同样在这里执行。 -->
+    <Compile Include="..\Transport.MSpec\MSpecFramePlane.cs" Link="MSpecFramePlane.cs" />
+    <Compile Include="..\Transport.MSpec\Parser\MSpecFramePlaneValidator.cs" Link="Parser\MSpecFramePlaneValidator.cs" />
+    <Compile Include="..\Transport.MSpec\Ast\MSpecTypeShapeComparer.cs" Link="Ast\MSpecTypeShapeComparer.cs" />
+    <Compile Include="..\Transport.MSpec\Parser\MSpecCorpusTypeDuplicates.cs" Link="Parser\MSpecCorpusTypeDuplicates.cs" />
+    <Compile Include="..\Transport.MSpec\Parser\MSpecParser.cs" Link="Parser\MSpecParser.cs" />
+    <Compile Include="..\Transport.MSpec\Parser\ExpressionStringParser.cs" Link="Parser\ExpressionStringParser.cs" />
+    <!-- 服务端声明面（serverProfile / serverOp）的构建期闸：声明校验器 Build 在生成器进程里
+         跑同一份源码，与运行期 LoadEmbedded 口径不可能漂移。声明 / 路径（各含 .Types 拆分件）/ 值变换词表
+         都一起链 —— 少链一件就是「引擎能编、生成器 CS0246」，构建期校验整条静默消失。 -->
+    <Compile Include="..\Transport.MSpec\Server\MSpecServerDeclaration.cs" Link="Server\MSpecServerDeclaration.cs" />
+    <Compile Include="..\Transport.MSpec\Server\MSpecServerDeclaration.Types.cs" Link="Server\MSpecServerDeclaration.Types.cs" />
+    <Compile Include="..\Transport.MSpec\Server\MSpecServerPath.cs" Link="Server\MSpecServerPath.cs" />
+    <Compile Include="..\Transport.MSpec\Server\MSpecServerPath.Types.cs" Link="Server\MSpecServerPath.Types.cs" />
+    <Compile Include="..\Transport.MSpec\Runtime\MSpecValueCodecs.cs" Link="Runtime\MSpecValueCodecs.cs" />
+  </ItemGroup>
+
+</Project>

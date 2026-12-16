@@ -1,0 +1,74 @@
+site_name: Transport
+site_description: .NET 工业通信库 —— 协议无关核心 + MSpec 编译式通道 + Modbus 全栈
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: zh
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: 切到深色
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: 切到浅色
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+nav:
+  - 首页: index.md
+  - Quick start:
+      - 库 API: quickstart/library.md
+      - 配置驱动: quickstart/configuration.md
+      - CLI（ModbusUtils）: quickstart/cli.md
+      - 桌面工具: quickstart/desktop.md
+  - Learn:
+      - 学习入口: learn/index.md
+      - 第二段（深入）: learn/advanced.md
+  - Guides:
+      - 指南入口: guides/index.md
+      - 从 Modbus.Net 迁移: guides/migration.md
+      - 接入新协议: guides/add-a-protocol.md
+      - 测试与门禁: guides/testing.md
+      - 一次读一千个点位: guides/read-a-thousand-points.md
+      - 从站离线时让告警而不是挂死: guides/slave-offline-alert.md
+      - 把 RTU 设备接到 TCP 网关: guides/rtu-to-tcp-gateway.md
+      - 给设备加按间隔轮询: guides/interval-polling.md
+      - 写一份自己的 MSpec 语料: guides/write-your-own-mspec.md
+      - 没有硬件也能测串口: guides/no-hardware-serial-test.md
+  - Reference:
+      - 索引: reference/index.md
+      - Transport.Core: reference/core.md
+      - Transport.MSpec: reference/mspec.md
+      - Transport.Modbus: reference/modbus.md
+      - Transport.Modbus.Server: reference/server.md
+
+# 锚点真实性由 tools/docs/check_docs.py links 判定（读显式 {#id}）；
+# MkDocs 自带的 anchor 校验不认识 attr_list 的显式 id，会误报。
+validation:
+  links:
+    anchors: ignore

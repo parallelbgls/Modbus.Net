@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModSimSharp.Views.HelpLaunchFailedWindow"
+        Title="{x:Static svc:ClassicText.ModSimTitle}"
+        Width="320" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- ModSim Help ▸ Topics（参考件实测，docs/evidence/modscansim-p6-dialogs-20261215/README.md §3.2）：
+         本机无 WinHelp 引擎时参考件弹 `Failed to launch help.` 消息框（标题 ModSim32、单按钮确定）。 -->
+    <StackPanel Margin="16" Spacing="14">
+        <TextBlock Text="{x:Static svc:MenuConstants.HelpLaunchFailedMessage}" TextWrapping="Wrap" />
+        <Button Content="{x:Static svc:ClassicText.OkButton}"
+                Width="84" Height="26" HorizontalAlignment="Right"
+                Click="OnOk" IsDefault="True" IsCancel="True" />
+    </StackPanel>
+</Window>

@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.ConnectionDetailsWindow"
+        Title="Connection Details" Width="470" Height="470"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="12"
+        CanResize="False">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="MinHeight" Value="20" />
+        </Style>
+    </Window.Styles>
+
+    <Border Margin="8" Padding="10" BorderBrush="#808080" BorderThickness="1">
+        <StackPanel Spacing="8">
+
+            <TextBlock Text="Connection Details" FontWeight="Bold" FontSize="13" />
+
+            <!-- Connect Using: the classic 34-entry cascade (2 remote + COM1..COM32).
+                 All labels and option lists come from MenuConstants — the single
+                 verbatim source locked by MenuConstantsLockTests. -->
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto">
+                <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.ConnectUsing}" Grid.Column="0" Margin="0,0,6,0" />
+                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding ConnectUsingOptions}"
+                          SelectedIndex="{Binding SelectedConnectUsing}" />
+            </Grid>
+
+            <!-- TCP fields -->
+            <Border BorderBrush="#C0C0C0" BorderThickness="1" Padding="8"
+                    IsVisible="{Binding UseTcp}">
+                <Grid ColumnDefinitions="Auto,140" RowDefinitions="Auto,Auto">
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.IpAddress}" Grid.Row="0" Grid.Column="0" Margin="0,2" />
+                    <TextBox Text="{Binding Host}" Grid.Row="0" Grid.Column="1" Margin="6,2" />
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.ServicePort}" Grid.Row="1" Grid.Column="0" Margin="0,2" />
+                    <TextBox Text="{Binding PortText}" Grid.Row="1" Grid.Column="1" Margin="6,2" />
+                </Grid>
+            </Border>
+
+            <!-- Configuration: enabled for the Direct-Connection (serial) entries. -->
+            <Border BorderBrush="#C0C0C0" BorderThickness="1" Padding="8"
+                    IsVisible="{Binding IsSerialConnection}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{x:Static svc:MenuConstants.Configuration}" FontWeight="Bold" />
+                    <Grid ColumnDefinitions="Auto,110,Auto,80" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.BaudRate}" Grid.Row="0" Grid.Column="0" Margin="0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="6,2"
+                                  ItemsSource="{Binding BaudRates}"
+                                  SelectedItem="{Binding BaudRate}" />
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.WordLength}" Grid.Row="0" Grid.Column="2" Margin="12,2,0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="3" Margin="6,2"
+                                  ItemsSource="{Binding WordLengthOptions}"
+                                  SelectedItem="{Binding WordLength}" />
+
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.ParityLabel}" Grid.Row="1" Grid.Column="0" Margin="0,2" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="6,2"
+                                  ItemsSource="{Binding Parities}"
+                                  SelectedItem="{Binding Parity}" />
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.StopBits}" Grid.Row="1" Grid.Column="2" Margin="12,2,0,2" />
+                        <ComboBox Grid.Row="1" Grid.Column="3" Margin="6,2"
+                                  ItemsSource="{Binding StopBitOptions}"
+                                  SelectedItem="{Binding StopBitsValue}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Hardware Flow Control: two wait flags, DTR/RTS control modes and the two
+                 RTS timing delays (docs/modscansim-parity.md §4.1). -->
+            <Border BorderBrush="#C0C0C0" BorderThickness="1" Padding="8"
+                    IsVisible="{Binding IsSerialConnection}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{x:Static svc:MenuConstants.HardwareFlowControl}" FontWeight="Bold" />
+                    <CheckBox Content="{x:Static svc:MenuConstants.WaitForDsr}" IsChecked="{Binding WaitForDsr}" />
+                    <CheckBox Content="{x:Static svc:MenuConstants.WaitForCts}" IsChecked="{Binding WaitForCts}" />
+
+                    <Grid ColumnDefinitions="Auto,110,Auto,110" RowDefinitions="Auto">
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.DtrControlLabel}" Grid.Column="0" Margin="0,2" />
+                        <ComboBox Grid.Column="1" Margin="6,2"
+                                  ItemsSource="{Binding DtrControlOptions}"
+                                  SelectedItem="{Binding DtrControl}" />
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.RtsControlLabel}" Grid.Column="2" Margin="12,2,0,2" />
+                        <ComboBox Grid.Column="3" Margin="6,2"
+                                  ItemsSource="{Binding RtsControlOptions}"
+                                  SelectedItem="{Binding RtsControl}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,50,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="label" Text="Delay" Grid.Row="0" Grid.Column="0" Margin="0,2" />
+                        <TextBox Text="{Binding RtsBeforeDelayText}" Grid.Row="0" Grid.Column="1" Margin="6,2" />
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.DelayBeforeFirstChar}" Grid.Row="0" Grid.Column="2" Margin="6,2,0,2" />
+
+                        <TextBlock Classes="label" Text="Delay" Grid.Row="1" Grid.Column="0" Margin="0,2" />
+                        <TextBox Text="{Binding RtsAfterDelayText}" Grid.Row="1" Grid.Column="1" Margin="6,2" />
+                        <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.DelayAfterLastChar}" Grid.Row="1" Grid.Column="2" Margin="6,2,0,2" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Protocol Selections...: opens the second-level `Modbus Protocol Selections`
+                 dialog (363×335 #32770, captured 2026-12-14 — parity §4.6b). -->
+            <Button Content="{x:Static svc:MenuConstants.ProtocolSelections}"
+                    HorizontalAlignment="Left" Height="26" Padding="10,2"
+                    Click="OnProtocolSelections" />
+
+            <!-- OK / Cancel -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+                <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26" Click="OnCancel" />
+            </StackPanel>
+
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.SaveChangesWindow"
+        Title="{x:Static svc:ClassicText.ModScanTitle}" Width="360" Height="150"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto" Margin="14">
+        <!-- Question icon: the original box is an MB_ICONQUESTION message box. -->
+        <Ellipse Width="30" Height="30" Fill="#3B6EA5" Margin="0,8,12,0"
+                 VerticalAlignment="Top" />
+        <TextBlock Grid.Column="0" Width="30" Text="?" Foreground="White"
+                   FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"
+                   VerticalAlignment="Top" Margin="0,13,12,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Prompt}"
+                   TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,12,0,0" />
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Spacing="6" Margin="0,12,0,0">
+            <Button x:Name="YesBtn" Content="{x:Static svc:ClassicText.YesButton}"
+                    Width="76" Height="26" Click="OnYes" />
+            <Button Content="{x:Static svc:ClassicText.NoButton}"
+                    Width="76" Height="26" Click="OnNo" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}"
+                    Width="76" Height="26" Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.9.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 编译式通道的**前门判据**必须能在测试里直接驱动：`MSpecCompiledEmitter` 与它的请求/产出模型
+         都只依赖 Transport.MSpec.Ast + Transport.MSpec（partial 拆在 4 个文件里，全部一起链）。
+         这里链接源码、不引用分析器
+         工程 —— 分析器程序集内嵌了 AST / 解析器的私有副本，正常引用会与 Transport.MSpec 的同名类型撞车（CS0433）。 -->
+    <Compile Include="..\..\src\Transport.MSpec.CodeGen\MSpecCompiledEmitter.cs" Link="CodeGen\MSpecCompiledEmitter.cs" />
+    <Compile Include="..\..\src\Transport.MSpec.CodeGen\MSpecCompiledEmitter.Model.cs" Link="CodeGen\MSpecCompiledEmitter.Model.cs" />
+    <Compile Include="..\..\src\Transport.MSpec.CodeGen\MSpecCompiledEmitter.Symbols.cs" Link="CodeGen\MSpecCompiledEmitter.Symbols.cs" />
+    <Compile Include="..\..\src\Transport.MSpec.CodeGen\MSpecCompiledEmitter.CaseBodyBatch.cs" Link="CodeGen\MSpecCompiledEmitter.CaseBodyBatch.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Transport.MSpec\Transport.MSpec.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Transport.Core\Transport.Core.csproj" />
+    <ProjectReference Include="..\Transport.MSpec.TestHelpers\Transport.MSpec.TestHelpers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="TestVectors\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="UpstreamFixtures\mspec.example*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

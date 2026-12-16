@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.ProtocolSelectionsWindow"
+        Title="{x:Static svc:MenuConstants.ProtocolSelectionsTitle}"
+        Width="363" Height="335"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Width" Value="80" />
+        </Style>
+        <Style Selector="RadioButton">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="MinHeight" Value="20" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="MinHeight" Value="20" />
+        </Style>
+        <Style Selector="TextBlock.group">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,2,0,2" />
+        </Style>
+    </Window.Styles>
+
+    <!-- 版面照参考件 #32770（363×335，docs/evidence/modscansim-protocol-selections-20261214/）：
+         Transmission Mode 组（STANDARD / DANIEL·ENRON·OMNI 两个子组并排）、
+         Slave Response Timeout、Delay Between Polls、Force 复选框 + 说明、OK/Cancel。 -->
+    <StackPanel Margin="10" Spacing="8">
+
+        <!-- Transmission Mode -->
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="8,10">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="group" Text="{x:Static svc:MenuConstants.TransmissionMode}" />
+
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <!-- STANDARD 子组 -->
+                    <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center"
+                                   Text="{x:Static svc:MenuConstants.TransmissionStandard}" />
+                        <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+                            <RadioButton Content="{x:Static svc:MenuConstants.TransmissionAscii}"
+                                         GroupName="Standard"
+                                         IsChecked="{Binding StandardAscii, Mode=TwoWay}" />
+                            <RadioButton Content="{x:Static svc:MenuConstants.TransmissionRtu}"
+                                         GroupName="Standard"
+                                         IsChecked="{Binding StandardRtu, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" BorderBrush="#C0C0C0" BorderThickness="1,0,0,0" Margin="8,0" />
+
+                    <!-- DANIEL/ENRON/OMNI 子组 -->
+                    <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center"
+                                   Text="{x:Static svc:MenuConstants.TransmissionDanielEnronOmni}" />
+                        <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+                            <RadioButton Content="{x:Static svc:MenuConstants.TransmissionAscii}"
+                                         GroupName="DanielEnronOmni"
+                                         IsChecked="{Binding DanielAscii, Mode=TwoWay}" />
+                            <RadioButton Content="{x:Static svc:MenuConstants.TransmissionRtu}"
+                                         GroupName="DanielEnronOmni"
+                                         IsChecked="{Binding DanielRtu, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Slave Response Timeout -->
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="8,10">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="group" Text="{x:Static svc:MenuConstants.SlaveResponseTimeout}" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBox Name="ResponseTimeoutBox" Text="{Binding ResponseTimeoutText, Mode=TwoWay}" />
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.MillisecondsSuffix}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Delay Between Polls -->
+        <Border BorderBrush="#808080" BorderThickness="1" Padding="8,10">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="group" Text="{x:Static svc:MenuConstants.DelayBetweenPolls}" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBox Name="DelayBetweenPollsBox" Text="{Binding DelayBetweenPollsText, Mode=TwoWay}" />
+                    <TextBlock Classes="label" Text="{x:Static svc:MenuConstants.MillisecondsSuffix}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Force FC15/16 + 说明 -->
+        <StackPanel Spacing="1">
+            <CheckBox Content="{x:Static svc:MenuConstants.ForceMultipleWrite}"
+                      IsChecked="{Binding ForceMultipleWrite, Mode=TwoWay}" />
+            <TextBlock Text="{x:Static svc:MenuConstants.ForceMultipleWriteHint}"
+                       FontSize="10" TextWrapping="Wrap" Opacity="0.85" Margin="18,0,0,0" />
+        </StackPanel>
+
+        <!-- OK / Cancel（参考件两键居中） -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26"
+                    Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

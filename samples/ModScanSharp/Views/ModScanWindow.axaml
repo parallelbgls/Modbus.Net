@@ -1,0 +1,324 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        xmlns:conv="using:ModScanSharp.Converters"
+        xmlns:views="using:ModScanSharp.Views"
+        x:Class="ModScanSharp.Views.ModScanWindow"
+        Title="{x:Static svc:ClassicText.ModScanWindowTitle}" Width="1424" Height="744"
+        Background="#ABABAB"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Resources>
+        <conv:EqualityConverter x:Key="EqualityConverter" />
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.panellabel">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <!-- Toolbar cells: the reference draws 23x22 buttons (§2). -->
+        <Style Selector="ToggleButton.tb">
+            <Setter Property="Width" Value="23" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tb">
+            <Setter Property="Width" Value="23" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- MDI child title bars: navy for the active document, gray otherwise
+             (classic MDI chrome). -->
+        <Style Selector="Border.titlebar">
+            <Setter Property="Background" Value="#808080" />
+        </Style>
+        <Style Selector="Border.titlebar.active">
+            <Setter Property="Background" Value="#000080" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- ══ Menu bar — verbatim original tree (docs/modscansim-parity.md §1).
+             Document-scoped entries act on the shell's ActiveDocument; the View
+             entries and the Window menu act on the shell itself. ══ -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanFile}">
+                <MenuItem Header="{x:Static svc:MenuConstants.FileNew}" Command="{Binding NewDocumentCommand}" />
+                <!-- Custom Form = MMI custom displays; the reference build reports
+                     "(OLE/JET Disabled, MMI Disabled)", so the whole cascade is gray. -->
+                <MenuItem Header="{x:Static svc:MenuConstants.FileCustomForm}" IsEnabled="False">
+                    <MenuItem Header="{x:Static svc:MenuConstants.FileCustomFormCreate}" IsEnabled="False" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.FileCustomFormOpen}" IsEnabled="False" />
+                    <Separator />
+                    <MenuItem Header="{x:Static svc:MenuConstants.FileCustomFormLock}" IsEnabled="False" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.FileCustomFormUnLock}" IsEnabled="False" />
+                </MenuItem>
+                <MenuItem Header="{x:Static svc:MenuConstants.FileOpen}" Click="OnFileOpen" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileClose}" Command="{Binding CloseActiveDocumentCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileSave}" Click="OnFileSave" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileSaveAs}" Click="OnFileSaveAs" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FilePrint}" Click="OnPrint" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FilePrintSetup}" Click="OnPrintSetup" />
+                <Separator />
+                <!-- Recent File: entries are rebuilt from the shell's RecentFiles list. -->
+                <MenuItem x:Name="RecentFileMenu" Header="{x:Static svc:MenuConstants.FileRecentFile}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileExit}" Click="OnExit" />
+            </MenuItem>
+
+            <!-- Polling starts automatically right after a successful connection. -->
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanConnection}">
+                <MenuItem Header="{x:Static svc:MenuConstants.ConnectionConnect}" Click="OnConnect" IsEnabled="{Binding !ActiveDocument.IsConnected}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ConnectionDisconnect}" Command="{Binding ActiveDocument.DisconnectCommand}" IsEnabled="{Binding ActiveDocument.IsConnected}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.ConnectionAutoStart}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.AutoStartEnable}" ToggleType="Radio"
+                              IsChecked="{Binding AutoStartEnabled}" Click="OnAutoStartEnable" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.AutoStartDisable}" ToggleType="Radio"
+                              IsChecked="{Binding !AutoStartEnabled}" Click="OnAutoStartDisable" />
+                    <Separator />
+                    <MenuItem Header="{x:Static svc:MenuConstants.AutoStartSaveConfig}" Click="OnAutoStartSaveConfig" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.AutoStartRestoreNow}" Click="OnAutoStartRestoreNow" />
+                </MenuItem>
+                <MenuItem Header="{x:Static svc:MenuConstants.ConnectionQuickConnect}" Command="{Binding ActiveDocument.QuickConnectCommand}" IsEnabled="{Binding !ActiveDocument.IsConnected}" />
+            </MenuItem>
+
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanSetup}">
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupDataDefinition}" Click="OnDataDefinition" />
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupDisplayOptions}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayShowData}"
+                              ToggleType="CheckBox" IsChecked="{Binding ActiveDocument.ShowData, Mode=TwoWay}" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayShowTraffic}"
+                              ToggleType="CheckBox" IsChecked="{Binding ActiveDocument.ShowTraffic, Mode=TwoWay}" />
+                    <Separator />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayBinary}" ToggleType="Radio"
+                              IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Binary}" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayHex}" ToggleType="Radio"
+                              IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Hex}" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayUnsignedDecimal}" ToggleType="Radio"
+                              IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Decimal}" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayInteger}" ToggleType="Radio"
+                              IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Integer}" />
+                    <!-- Multi-register formats: the original's cascade is exactly two
+                         items — Most / Least Significant Register First (MSRF/LSRF). -->
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayLongInteger}">
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderMsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="LongInteger:MSRF" />
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderLsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="LongInteger:LSRF" />
+                    </MenuItem>
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayFloatingPoint}">
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderMsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="Float:MSRF" />
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderLsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="Float:LSRF" />
+                    </MenuItem>
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayDoubleFloat}">
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderMsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="DoubleFloat:MSRF" />
+                        <MenuItem Header="{x:Static svc:MenuConstants.RegisterOrderLsrf}" ToggleType="Radio"
+                                  Command="{Binding ActiveDocument.SetMultiWordFormatCommand}" CommandParameter="DoubleFloat:LSRF" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="{x:Static svc:MenuConstants.DisplayHexAddresses}"
+                              ToggleType="CheckBox" IsChecked="{Binding ActiveDocument.HexAddresses, Mode=TwoWay}" />
+                </MenuItem>
+                <!-- Extended: five commands wired (Force Coils FC15 / Preset Regs FC16 /
+                     Mask Write FC22 / User Msg / Run Script — parity §4.5 / §5). -->
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupExtended}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.ExtendedForceCoils}" Click="OnExtendedForceCoils" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ExtendedPresetRegs}" Click="OnExtendedPresetRegs" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ExtendedMaskWrite}" Click="OnExtendedMaskWrite" />
+                    <Separator />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ExtendedUserMsg}" Click="OnExtendedUserMsg" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ExtendedRunScript}" Click="OnExtendedRunScript" />
+                </MenuItem>
+                <Separator />
+                <!-- Text Capture（parity §6）：选文件即开始追写（Capture On）；Capture Off 仅在捕获中可用。 -->
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupTextCapture}"
+                          ToggleType="CheckBox" IsChecked="{Binding ActiveDocument.TextCapture, Mode=OneWay}"
+                          Click="OnTextCapture" />
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupDbaseCapture}" IsEnabled="False" />
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupCaptureOff}"
+                          Click="OnCaptureOff" IsEnabled="{Binding ActiveDocument.TextCapture}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.SetupResetCtrs}" Command="{Binding ActiveDocument.ResetCountersCommand}" />
+            </MenuItem>
+
+            <!-- View: window chrome belongs to the shell, not to a document. -->
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanView}">
+                <MenuItem Header="{x:Static svc:MenuConstants.ViewToolbar}" ToggleType="CheckBox" IsChecked="{Binding ShowToolbar, Mode=TwoWay}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ViewStatusBar}" ToggleType="CheckBox" IsChecked="{Binding ShowStatusBar, Mode=TwoWay}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ViewDisplayBar}" ToggleType="CheckBox" IsChecked="{Binding ShowDisplayBar, Mode=TwoWay}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.ViewConfig}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.ViewConfigColors}">
+                        <MenuItem Header="{x:Static svc:MenuConstants.ViewConfigBackground}" Click="OnViewConfigBackground" />
+                        <MenuItem Header="{x:Static svc:MenuConstants.ViewConfigForeground}" Click="OnViewConfigForeground" />
+                        <MenuItem Header="{x:Static svc:MenuConstants.ViewConfigStatus}" Click="OnViewConfigStatus" />
+                    </MenuItem>
+                    <MenuItem Header="{x:Static svc:MenuConstants.ViewConfigFont}" Click="OnViewConfigFont" />
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Window: MDI arrangement + the open-document list (rebuilt in code). -->
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanWindow}">
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowCascade}" Command="{Binding CascadeCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowTile}" Command="{Binding TileCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowArrangeIcons}" Command="{Binding ArrangeIconsCommand}" />
+                <Separator />
+                <MenuItem x:Name="WindowListMenu" Header="1 ModSca1" />
+            </MenuItem>
+
+            <MenuItem Header="{x:Static svc:MenuConstants.ModScanHelp}">
+                <MenuItem Header="{x:Static svc:MenuConstants.HelpTopics}" Click="OnHelpTopics" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.AboutModScan}" Click="OnAbout" />
+            </MenuItem>
+        </Menu>
+
+        <!-- ══ Toolbar (§2, verified against the running reference program):
+             row 1 = 11 command/toggle buttons  New Open Save | Quick Connect
+             Disconnect | Define Data Show Data Show Traffic | Print About Help;
+             row 2 = the 8 display-format toggles  Binary Decimal Integer Hex |
+             Float(MSRF) Float(LSRF) | Double(MSRF) Double(LSRF).
+             Row 1 has NO format buttons — that was the old misreading. ══ -->
+        <StackPanel Grid.Row="1" Margin="4,2,4,0" Spacing="2" Background="#F0F0F0"
+                    x:Name="ToolbarPanel" IsVisible="{Binding ShowToolbar}">
+            <StackPanel Orientation="Horizontal" Height="22">
+                <Button Classes="tb" Content="New" Command="{Binding NewDocumentCommand}" Margin="2,0,0,0" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarNew}" />
+                <Button Classes="tb" Content="Open" Click="OnFileOpen" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarOpen}" />
+                <Button Classes="tb" Content="Save" Click="OnFileSave" Margin="0,0,8,0" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarSave}" />
+                <Button Classes="tb" Content="QCon" Command="{Binding ActiveDocument.QuickConnectCommand}" IsEnabled="{Binding !ActiveDocument.IsConnected}" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarQuickConnect}" />
+                <Button Classes="tb" Content="Disc" Command="{Binding ActiveDocument.DisconnectCommand}" IsEnabled="{Binding ActiveDocument.IsConnected}" Margin="0,0,8,0" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarDisconnect}" />
+                <Button Classes="tb" Content="Def" IsEnabled="False" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarDefineData}" />
+                <ToggleButton Classes="tb" Content="Data" IsChecked="{Binding ActiveDocument.ShowData, Mode=TwoWay}" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarShowData}" />
+                <ToggleButton Classes="tb" Content="Trf" IsChecked="{Binding ActiveDocument.ShowTraffic, Mode=TwoWay}" Margin="0,0,8,0" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarShowTraffic}" />
+                <Button Classes="tb" Content="Prn" Click="OnPrint" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarPrint}" />
+                <Button Classes="tb" Content="?" Click="OnAbout" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarAbout}" />
+                <Button Classes="tb" Content="Hlp" Click="OnHelpTopics" ToolTip.Tip="{x:Static svc:MenuConstants.ToolbarHelp}" />
+            </StackPanel>
+
+            <!-- Display bar (View ▸ Display Bar) — the eight format toggles. -->
+            <ItemsControl x:Name="DisplayBarPanel" ItemsSource="{Binding ActiveDocument.ToolbarFormats}" IsVisible="{Binding ShowDisplayBar}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="0" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <!-- 23x22 cell; the reference paints a blue top bar over a black
+                             frame, which the ContentTemplate reproduces. -->
+                        <Button Content="{Binding}" Command="{Binding DataContext.ActiveDocument.SelectToolbarFormatCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" Height="22" Width="23" Padding="0"
+                                Background="White" BorderBrush="Black" BorderThickness="1"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                ToolTip.Tip="{Binding}">
+                            <Button.ContentTemplate>
+                                <DataTemplate>
+                                    <Grid RowDefinitions="2,*">
+                                        <Border Grid.Row="0" Background="#000080" Height="2" Width="14"
+                                                HorizontalAlignment="Center" VerticalAlignment="Top" />
+                                        <TextBlock Grid.Row="1" Text="{Binding}" FontFamily="Segoe UI" FontSize="7"
+                                                   Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </Button.ContentTemplate>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- ══ MDI client area: one child window per document. Each child hosts its own
+             ModScanDocumentView (and therefore its own ModScanViewModel / engine). The
+             shell positions them (Cascade / Tile / Arrange Icons) by writing the
+             document's Window* properties. ══ -->
+        <Border Grid.Row="2" Background="#808080" Margin="4,0,4,0" ClipToBounds="True"
+                x:Name="MdiHost">
+            <ItemsControl x:Name="MdiWindows" ItemsSource="{Binding Documents}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <!-- Canvas places its DIRECT children (the generated ContentPresenters). Attached
+                     properties on the Border inside the template are ignored — that made every
+                     document stack at (0,0) and only the last one stayed visible. -->
+                <ItemsControl.Styles>
+                    <Style Selector="ItemsControl#MdiWindows > ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding WindowLeft}" />
+                        <Setter Property="Canvas.Top" Value="{Binding WindowTop}" />
+                        <Setter Property="Width" Value="{Binding WindowWidth}" />
+                        <Setter Property="Height" Value="{Binding WindowHeight}" />
+                    </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="White" BorderBrush="Black" BorderThickness="1">
+                            <Grid RowDefinitions="22,*">
+                                <Border Grid.Row="0" Classes="titlebar" Classes.active="{Binding IsActiveDocument}"
+                                        PointerPressed="OnDocumentTitlePressed"
+                                        PointerMoved="OnDocumentDragMoved"
+                                        PointerReleased="OnDocumentDragReleased"
+                                        PointerCaptureLost="OnDocumentDragCaptureLost">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding DocumentName}" Foreground="White"
+                                                   VerticalAlignment="Center" Margin="4,0,0,0" FontSize="11" />
+                                        <Button Grid.Column="1" Content="r" Width="16" Height="16" Padding="0"
+                                                FontSize="8" Margin="0,2,3,0" Click="OnDocumentCloseClick"
+                                                ToolTip.Tip="Close document" />
+                                    </Grid>
+                                </Border>
+                                <views:ModScanDocumentView Grid.Row="1" DataContext="{Binding}" />
+                                <!-- A15: 右下角 12x12 缩放柄（transparent —— 不动经典像素）。
+                                     Border 是子窗里唯一的拖动/缩放落点，指针事件与标题栏共用
+                                     同一组处理函数。 -->
+                                <Border Grid.Row="0" Grid.RowSpan="2" Width="12" Height="12"
+                                        Background="Transparent"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                        PointerPressed="OnDocumentResizePressed"
+                                        PointerMoved="OnDocumentDragMoved"
+                                        PointerReleased="OnDocumentDragReleased"
+                                        PointerCaptureLost="OnDocumentDragCaptureLost" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- ══ Status bar (active document status + cross-document counters) ══ -->
+        <Border Grid.Row="3" x:Name="StatusBarPanel" BorderBrush="#808080" BorderThickness="1,1,1,1" Margin="6,0,6,4" Padding="6,3"
+                IsVisible="{Binding ShowStatusBar}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                <TextBlock Text="{Binding ActiveDocument.StatusText}" Foreground="{Binding ActiveDocument.StatusBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding PollCount, StringFormat='Polls: {0}'}" Foreground="{Binding ActiveDocument.StatusBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding ValidResponses, StringFormat='Resps: {0}'}" Foreground="{Binding ActiveDocument.StatusBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding TxCount, StringFormat='Tx: {0}'}" Foreground="{Binding ActiveDocument.StatusBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{Binding RxCount, StringFormat='Rx: {0}'}" Foreground="{Binding ActiveDocument.StatusBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

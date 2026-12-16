@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.PrintSetupWindow"
+        Title="{x:Static svc:MenuConstants.FilePrintSetup}"
+        Width="380" Height="170"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <StackPanel Margin="10" Spacing="8">
+        <TextBlock Text="Output file (text snapshot):" />
+        <TextBox Name="OutputPathBox" Text="{Binding OutputPath, Mode=TwoWay}" />
+        <TextBlock Text="Leave empty to choose a file when printing." FontSize="10" Opacity="0.8" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+            <Button Content="{x:Static svc:ClassicText.OkButton}" Width="80" Height="26" Click="OnOk" />
+            <Button Content="{x:Static svc:ClassicText.CancelButton}" Width="80" Height="26"
+                    Click="OnCancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

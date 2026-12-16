@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        x:Class="ModScanSharp.Views.HelpTopicsWindow"
+        Title="{x:Static svc:MenuConstants.HelpTopicsTitle}"
+        Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" CanResize="False"
+        FontFamily="Segoe UI" FontSize="12">
+    <!-- Help ▸ Help Topics（【推断】）。参考件打开本地 ModScan32.chm；
+         复刻件不携带编译帮助文件，只给中性占位说明。 -->
+    <StackPanel Margin="16" Spacing="10">
+        <TextBlock Text="{x:Static svc:MenuConstants.HelpTopicsPlaceholder}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static svc:MenuConstants.HelpTopicsHint}" TextWrapping="Wrap" />
+        <Button Content="{x:Static svc:MenuConstants.HelpTopicsOkButton}"
+                Width="84" Height="26" HorizontalAlignment="Right"
+                Click="OnOk" IsDefault="True" IsCancel="True" />
+    </StackPanel>
+</Window>

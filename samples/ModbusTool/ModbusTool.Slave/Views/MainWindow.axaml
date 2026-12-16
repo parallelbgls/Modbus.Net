@@ -1,0 +1,224 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ModbusTool.Slave.ViewModels"
+        xmlns:conv="using:ModbusTool.Slave.Converters"
+        x:Class="ModbusTool.Slave.Views.MainWindow"
+        Title="ModbusTool - Slave" Width="794" Height="855"
+        FontFamily="Segoe UI" FontSize="12"
+        Icon="/logo.png">
+
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+    </Window.Styles>
+
+    <Window.Resources>
+        <conv:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
+    </Window.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,200" Margin="6">
+
+        <Border Grid.Row="0" BorderBrush="#808080" BorderThickness="1" Margin="0,0,0,4" Padding="6,4">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*">
+
+                <Border Grid.Column="0" BorderBrush="#808080" BorderThickness="1" Padding="8,4" Margin="0,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="Mode" FontWeight="Bold" Margin="0,0,0,4" />
+                        <RadioButton Content="TCP" IsChecked="{Binding SelectedModeIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=0}" GroupName="Mode" Margin="0,2" />
+                        <RadioButton Content="ASCII" IsChecked="{Binding SelectedModeIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=1}" GroupName="Mode" Margin="0,2" />
+                        <RadioButton Content="RTU" IsChecked="{Binding SelectedModeIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=2}" GroupName="Mode" Margin="0,2" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" BorderBrush="#808080" BorderThickness="1" Padding="8,4" Margin="0,0,4,0"
+                        IsEnabled="{Binding IsTcpMode}">
+                    <StackPanel>
+                        <TextBlock Text="TCP" FontWeight="Bold" Margin="0,0,0,4" />
+                        <Grid ColumnDefinitions="Auto,100" RowDefinitions="Auto">
+                            <TextBlock Text="Port" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,2" />
+                            <TextBox Text="{Binding Port}" Grid.Row="0" Grid.Column="1" Margin="4,2" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" BorderBrush="#808080" BorderThickness="1" Padding="8,4">
+                    <StackPanel IsEnabled="{Binding IsSerialMode}">
+                        <TextBlock Text="RTU" FontWeight="Bold" Margin="0,0,0,4" />
+                        <Grid ColumnDefinitions="Auto,120,Auto,100" RowDefinitions="Auto,Auto,Auto">
+                            <TextBlock Text="Port Name =" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,2" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="4,2"
+                                      ItemsSource="{Binding ComPorts}" SelectedIndex="{Binding ComPortIndex}" />
+                            <TextBlock Text="Data Bits = 8 Bits" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Margin="8,2,0,2" />
+                            <ComboBox Grid.Row="0" Grid.Column="3" Margin="4,2"
+                                      ItemsSource="{Binding DataBitsOptions}" SelectedIndex="{Binding DataBitsIndex}" />
+
+                            <TextBlock Text="Baud =" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,2" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="4,2"
+                                      ItemsSource="{Binding BaudRates}" SelectedIndex="{Binding BaudRateIndex}" />
+                            <TextBlock Text="Stop Bits = 1 Bit" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Margin="8,2,0,2" />
+                            <ComboBox Grid.Row="1" Grid.Column="3" Margin="4,2"
+                                      ItemsSource="{Binding StopBitsOptions}" SelectedIndex="{Binding StopBitsIndex}" />
+
+                            <TextBlock Text="Parity" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,2" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" Margin="4,2"
+                                      ItemsSource="{Binding ParityOptions}" SelectedIndex="{Binding ParityIndex}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="4" Spacing="4" VerticalAlignment="Top" Margin="4,4,8,0" HorizontalAlignment="Right">
+                    <Button Content="Listen" Command="{Binding ListenCommand}" Width="90" Height="26"
+                            IsEnabled="{Binding !IsRunning}" />
+                    <Button Content="Disconnect" Command="{Binding DisconnectCommand}" Width="90" Height="26"
+                            IsEnabled="{Binding IsRunning}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,Auto" Margin="0,0,0,4">
+
+            <Border Grid.Column="0" BorderBrush="#808080" BorderThickness="1" Margin="0,0,4,0" Padding="8,4">
+                <StackPanel>
+                    <TextBlock Text="Display Format" FontWeight="Bold" Margin="0,0,0,4" />
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <RadioButton Content="LED" Grid.Row="0" Grid.Column="0" GroupName="Format" Margin="0,2,12,0"
+                                     IsChecked="{Binding SelectedDisplayFormatIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=3}" />
+                        <RadioButton Content="Integer" Grid.Row="0" Grid.Column="1" GroupName="Format" Margin="0,2"
+                                     IsChecked="{Binding SelectedDisplayFormatIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=0}" />
+                        <RadioButton Content="Binary" Grid.Row="1" Grid.Column="0" GroupName="Format" Margin="0,2,12,0"
+                                     IsChecked="{Binding SelectedDisplayFormatIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=1}" />
+                        <RadioButton Content="FloatReverse" Grid.Row="1" Grid.Column="1" GroupName="Format" Margin="0,2"
+                                      IsChecked="{Binding SelectedDisplayFormatIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=4}" />
+                        <RadioButton Content="Hex" Grid.Row="2" Grid.Column="0" GroupName="Format" Margin="0,2,12,0"
+                                     IsChecked="{Binding SelectedDisplayFormatIndex, Converter={StaticResource IntEqualConverter}, ConverterParameter=2}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" BorderBrush="#808080" BorderThickness="1" Margin="0,0,4,0" Padding="8,4">
+                <StackPanel>
+                    <TextBlock Text="DataZone" FontWeight="Bold" Margin="0,0,0,4" />
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Button Content="Coil" Command="{Binding ShowCoilCommand}" Width="90" Height="28" Grid.Row="0" Grid.Column="0" Margin="2" />
+                        <Button Content="Discrete" Command="{Binding ShowDiscreteCommand}" Width="90" Height="28" Grid.Row="0" Grid.Column="1" Margin="2" />
+                        <Button Content="Holding Register" Command="{Binding ShowHoldingRegisterCommand}" Width="120" Height="28" Grid.Row="1" Grid.Column="0" Margin="2" />
+                        <Button Content="Input Register" Command="{Binding ShowInputRegisterCommand}" Width="120" Height="28" Grid.Row="1" Grid.Column="1" Margin="2" />
+                        <!-- Empty row to match Master's Functions height -->
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Height="28" Margin="2,6,2,0" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" BorderBrush="#808080" BorderThickness="1" Margin="0,0,4,0" Padding="8,4">
+                <StackPanel>
+                    <TextBlock Text="Exchange" FontWeight="Bold" Margin="0,0,0,4" />
+                    <Grid ColumnDefinitions="Auto,50,Auto" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="Unit ID" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,4" />
+                        <TextBox Text="{Binding UnitId}" Grid.Row="0" Grid.Column="1" Margin="4,4" />
+                        <Button Content="Import" Command="{Binding ImportDataCommand}" Grid.Row="0" Grid.Column="2" Height="22" Padding="8,0" Margin="4,4" />
+
+                        <TextBlock Text="Slave delay" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,4" />
+                        <TextBox Text="{Binding SlaveDelay}" Grid.Row="1" Grid.Column="1" Margin="4,4" />
+                        <Button Content="Export" Command="{Binding ExportDataCommand}" Grid.Row="1" Grid.Column="2" Height="22" Padding="8,0" Margin="4,4" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,2">
+            <Grid RowDefinitions="Auto,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,2">
+                    <TabStrip Grid.Column="0" ItemsSource="{Binding DataTabs}" SelectedItem="{Binding SelectedTab}">
+                        <TabStrip.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <TextBlock Text="{Binding TabName}" VerticalAlignment="Center" />
+                                    <Button Content="x" Click="OnCloseTabClick"
+                                            Padding="2,0" FontSize="10" MinHeight="16" MinWidth="16" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </TabStrip.ItemTemplate>
+                    </TabStrip>
+                    <Button Grid.Column="1" Content="+" Command="{Binding AddTabCommand}"
+                            Padding="4,0" MinWidth="24" MinHeight="20" VerticalAlignment="Top" />
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,60,Auto,60,Auto,Auto,Auto" Margin="0,2,0,0">
+                    <TextBlock Text="Start" VerticalAlignment="Center" Grid.Column="0" Margin="0,0,4,0" />
+                    <TextBox Text="{Binding SelectedTab.StartAddress}" Grid.Column="1" Margin="0,0,8,0" />
+                    <TextBlock Text="Size" VerticalAlignment="Center" Grid.Column="2" Margin="0,0,4,0" />
+                    <TextBox Text="{Binding SelectedTab.Size}" Grid.Column="3" Margin="0,0,8,0" />
+                    <CheckBox Content="Address Extending" IsChecked="{Binding SelectedTab.AddressExtending}" Grid.Column="4" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Content="Apply" Command="{Binding ApplyGridSettingsCommand}" Grid.Column="5" Height="22" Padding="10,0" Margin="0,0,4,0"
+                            BorderBrush="#3399FF" BorderThickness="1" />
+                    <Button Content="Clear" Command="{Binding ClearGridCommand}" Grid.Column="6" Height="22" Padding="10,0" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="3" BorderBrush="#808080" BorderThickness="1" Margin="0,0,0,4">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding SelectedTab.DataItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#C0C0C0" BorderThickness="0,0,1,1" Padding="2" Width="90">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayAddress}" FontSize="9" Foreground="#666666"
+                                               FontFamily="Consolas" HorizontalAlignment="Center" />
+                                    <!-- LED mode: show circular indicator -->
+                                    <Border Height="20" HorizontalAlignment="Stretch"
+                                            IsVisible="{Binding IsLedMode}"
+                                            Background="Transparent">
+                                        <Ellipse Width="16" Height="16" HorizontalAlignment="Center"
+                                                 Fill="{Binding BoolValue, Converter={StaticResource BoolToColorConverter}}" />
+                                    </Border>
+                                    <!-- Other modes: show text box -->
+                                    <TextBox Text="{Binding FormattedValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontSize="11" FontFamily="Consolas"
+                                             Height="20" Padding="2,0" HorizontalAlignment="Stretch"
+                                             HorizontalContentAlignment="Center"
+                                             IsVisible="{Binding !IsLedMode}"
+                                             Opacity="{Binding IsContentVisible, Converter={StaticResource BoolToOpacityConverter}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Row="4" BorderBrush="#808080" BorderThickness="1" MinHeight="120">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" BorderBrush="#808080" BorderThickness="0,0,0,1" Padding="4,3">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="Communication Log" FontWeight="Bold" VerticalAlignment="Center" Grid.Column="0" />
+                        <Button Content="{Binding IsLogPaused, Converter={StaticResource PauseButtonTextConverter}}"
+                                Command="{Binding ToggleLogPauseCommand}" Height="22" Padding="8,0" Grid.Column="1" Margin="0,0,4,0" />
+                        <Button Content="Clear" Command="{Binding ClearLogCommand}" Height="22" Padding="8,0" Grid.Column="2" />
+                    </Grid>
+                </Border>
+                <ListBox Grid.Row="1" ItemsSource="{Binding CommunicationLog}"
+                         Background="Black" Foreground="LimeGreen" FontFamily="Consolas" FontSize="11"
+                         Margin="2">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Message}" Foreground="LimeGreen" FontFamily="Consolas" FontSize="11" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

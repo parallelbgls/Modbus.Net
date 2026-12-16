@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "module": "ES2020",
+        "strict": true,
+        "outDir": "./wwwroot/js",
+        "rootDir": "./wwwroot/ts",
+        "sourceMap": false,
+        "removeComments": true
+    },
+    "include": ["wwwroot/ts/**/*.ts"]
+}

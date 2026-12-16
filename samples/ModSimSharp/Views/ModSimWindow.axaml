@@ -1,0 +1,234 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:ModCommon.Services"
+        xmlns:conv="using:ModSimSharp.Converters"
+        xmlns:views="using:ModSimSharp.Views"
+        x:Class="ModSimSharp.Views.ModSimWindow"
+        Title="{x:Static svc:ClassicText.ModSimWindowTitle}" Width="1424" Height="744"
+        FontFamily="Segoe UI" FontSize="12">
+
+    <Window.Resources>
+        <conv:EqualityConverter x:Key="EqualityConverter" />
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Height" Value="22" />
+        </Style>
+        <!-- §5.1 font decision (fact source): ModSim data cells = Consolas 14.5
+             (ink 10, ftAdvance 7.972 ≈ 8px char pitch). Cells sit left/top-aligned
+             inside a fixed 144x16 Border (§4: entry pitch 144 = 18 char cells x 8,
+             line pitch 16) so the WrapPanel rows step exactly 16px. -->
+        <Style Selector="TextBlock.simcell">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="Foreground" Value="Black" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <!-- §5.1: panel labels = Segoe UI 13 Bold (ink 10, bold, no AA). -->
+        <Style Selector="TextBlock.panellabel">
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="Black" />
+        </Style>
+        <Style Selector="Border.titlebar">
+            <Setter Property="Background" Value="#808080" />
+        </Style>
+        <Style Selector="Border.titlebar.active">
+            <Setter Property="Background" Value="#000080" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ══ Menu bar — verbatim ModSim32 tree (docs/modscansim-parity.md §1, §3) ══ -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="{x:Static svc:MenuConstants.ModSimFile}">
+                <MenuItem Header="{x:Static svc:MenuConstants.FileNew}" Command="{Binding NewDocumentCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileOpen}" Click="OnFileOpen" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileClose}" Command="{Binding CloseActiveDocumentCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileSave}" Click="OnFileSave" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileSaveAs}" Click="OnFileSaveAs" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileSaveTestConfig}"
+                          Click="OnSaveTestConfig" IsEnabled="{Binding HasDocuments}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileRestoreTestConfig}"
+                          Click="OnRestoreTestConfig" IsEnabled="{Binding HasDocuments}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FilePrint}"
+                          Click="OnPrint" IsEnabled="{Binding HasDocuments}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FilePrintPreview}"
+                          Click="OnPrintPreview" IsEnabled="{Binding HasDocuments}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.FilePrintSetup}" Click="OnPrintSetup" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileRecentFile}" IsEnabled="False" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.FileExit}" Click="OnExit" />
+            </MenuItem>
+
+            <!-- Connection cascade (B2, ModSim.d): Connect ▸ (Port 1…9 + Modbus/TCP Svr)
+                 / Disconnect ▸ / Status -->
+            <MenuItem Header="{x:Static svc:MenuConstants.ModSimConnection}">
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimConnect}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort1}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="1" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort2}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="2" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort3}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="3" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort4}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="4" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort5}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="5" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort6}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="6" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort7}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="7" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort8}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="8" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort9}"
+                              Command="{Binding ConnectSerialCommand}" CommandParameter="9" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimTcpServer}"
+                              Click="OnConnectTcpServer" IsEnabled="{Binding !IsRunning}" />
+                </MenuItem>
+                <!-- Disconnect mirrors all nine ports (reference ids 32771-32774/32788-32792):
+                     the item list is independent of which port is actually up. -->
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisconnect}">
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort1}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="1" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort2}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="2" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort3}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="3" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort4}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="4" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort5}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="5" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort6}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="6" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort7}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="7" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort8}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="8" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimPort9}"
+                              Command="{Binding DisconnectSerialCommand}" CommandParameter="9" />
+                    <MenuItem Header="{x:Static svc:MenuConstants.ModSimTcpServer}"
+                              Command="{Binding StopCommand}" IsEnabled="{Binding IsRunning}" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimStatus}" Click="OnStatus" />
+            </MenuItem>
+
+            <!-- Display menu: 10 format entries (no Unsigned Decimal / Hex Addresses).
+                 Format selection is wired in P2; the items are present and gray so
+                 the menu tree matches the original. -->
+            <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplay}">
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayShowData}" ToggleType="CheckBox" IsChecked="{Binding ActiveDocument.ShowData, Mode=TwoWay}" />
+                <!-- Show Traffic: wired in P5 (parity A11 closed) — the document view swaps
+                     the register grid for the received-request log. -->
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayShowTraffic}" ToggleType="CheckBox"
+                          IsChecked="{Binding ActiveDocument.ShowTraffic, Mode=TwoWay}" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayBinary}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="Binary"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Binary}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayDecimal}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="Decimal"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Decimal}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayHex}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="Hex"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Hex}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayLongInteger}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="LongInteger"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=LongInteger}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayLongSwapped}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="LongSwapped"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=LongSwapped}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayFloatingPoint}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="Float"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Float}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplayFloatSwapped}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="FloatSwapped"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=FloatSwapped}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplay64BitFloats}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="Double"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=Double}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.ModSimDisplay64BitSwapped}" ToggleType="Radio"
+                          Command="{Binding ActiveDocument.SetDisplayFormatCommand}" CommandParameter="DoubleSwapped"
+                          IsChecked="{Binding ActiveDocument.DisplayFormat, Converter={StaticResource EqualityConverter}, ConverterParameter=DoubleSwapped}" />
+            </MenuItem>
+
+            <MenuItem Header="{x:Static svc:MenuConstants.ModSimWindow}">
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowNewWindow}" Command="{Binding NewDocumentCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowCascade}" Command="{Binding CascadeCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowTile}" Command="{Binding TileCommand}" />
+                <MenuItem Header="{x:Static svc:MenuConstants.WindowArrangeIcons}" Command="{Binding ArrangeIconsCommand}" />
+                <Separator />
+                <MenuItem x:Name="WindowListMenu" Header="1 ModSim1" />
+            </MenuItem>
+
+            <MenuItem Header="{x:Static svc:MenuConstants.ModSimHelp}">
+                <MenuItem Header="{x:Static svc:MenuConstants.HelpTopics}" Click="OnHelpTopics" />
+                <Separator />
+                <MenuItem Header="{x:Static svc:MenuConstants.AboutModSim}" Click="OnAbout" />
+            </MenuItem>
+        </Menu>
+
+        <!-- ══ MDI client area: one child window per document. The window owns the single
+             slave server; every child contributes its range to the answered union. ══ -->
+        <Border Grid.Row="1" Background="#808080" Margin="4,0,4,0" ClipToBounds="True"
+                x:Name="MdiHost">
+            <ItemsControl x:Name="MdiWindows" ItemsSource="{Binding Documents}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <!-- Canvas places its DIRECT children (the generated ContentPresenters). Attached
+                     properties on the Border inside the template are ignored — that made every
+                     document stack at (0,0) and only the last one stayed visible. -->
+                <ItemsControl.Styles>
+                    <Style Selector="ItemsControl#MdiWindows > ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding WindowLeft}" />
+                        <Setter Property="Canvas.Top" Value="{Binding WindowTop}" />
+                        <Setter Property="Width" Value="{Binding WindowWidth}" />
+                        <Setter Property="Height" Value="{Binding WindowHeight}" />
+                    </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="White" BorderBrush="Black" BorderThickness="1">
+                            <Grid RowDefinitions="22,*">
+                                <Border Grid.Row="0" Classes="titlebar" Classes.active="{Binding IsActiveDocument}"
+                                        PointerPressed="OnDocumentTitlePressed">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding DocumentName}" Foreground="White"
+                                                   VerticalAlignment="Center" Margin="4,0,0,0" FontSize="11" />
+                                        <Button Grid.Column="1" Content="r" Width="16" Height="16" Padding="0"
+                                                FontSize="8" Margin="0,2,3,0" Click="OnDocumentCloseClick"
+                                                ToolTip.Tip="Close document" />
+                                    </Grid>
+                                </Border>
+                                <views:ModSimDocumentView Grid.Row="1" DataContext="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- ══ Status bar: shell status of the single slave server + its counters ══ -->
+        <Border Grid.Row="2" BorderBrush="#808080" BorderThickness="1,0,1,1" Padding="6,3">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding StatusText}" />
+                <TextBlock Grid.Column="1" Text="{Binding RequestCount, StringFormat='Requests: {0}'}" Margin="12,0,0,0" />
+                <TextBlock Grid.Column="2" Text="{Binding ResponseCount, StringFormat='Responses: {0}'}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

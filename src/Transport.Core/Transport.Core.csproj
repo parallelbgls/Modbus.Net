@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>true</IsPackable>
+    <Description>Transport 工业通信平台核心框架：传输抽象（TCP/UDP/串口）、协议编解码接口、设备抽象与地址合并策略、连接池、配置驱动装配与热更新。</Description>
+    <PackageTags>industrial;transport;modbus;plc;tcp;serialport;iot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Transport.Core.Tests" />
+    <InternalsVisibleTo Include="Transport.Integration.Tests" />
+    <!-- 地址合并的「读取数量唯一口径」（AddressMergerHelper.GetRegisterCount）被
+         ModbusDevice 的切片路径复用：请求 qty 与切片宽度必须同一来源。 -->
+    <InternalsVisibleTo Include="Transport.Modbus" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>
