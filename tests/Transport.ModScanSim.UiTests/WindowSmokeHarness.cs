@@ -10,6 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Transport.ModScanSim.UiTests
 {
@@ -128,6 +129,38 @@ namespace Transport.ModScanSim.UiTests
             window.MouseDown(at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);
             Pump(6);
+        }
+
+        /// <summary>
+        ///     Press <paramref name="target"/> and wait for <paramref name="done"/>; if the click
+        ///     was lost (a freshly shown dialog's hit-test state may not be settled yet on slow
+        ///     hosts), press again until <paramref name="done"/> holds or the timeout expires.
+        ///     Safe for idempotent clicks such as a dialog's OK button.
+        /// </summary>
+        public static bool PressUntil(Window window, Control target, Func<bool> done, int timeoutMs = 4000)
+        {
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+            do
+            {
+                Press(window, target);
+                if (PumpUntil(done, 250))
+                {
+                    return true;
+                }
+            }
+            while (DateTime.UtcNow < deadline);
+
+            return done();
+        }
+
+        /// <summary>What sits under a point (element type / name chain) — hit-test diagnostics.</summary>
+        public static string HitAt(Window window, Point point)
+        {
+            IInputElement? hit = window.InputHitTest(point);
+            IEnumerable<Visual> visuals = window.GetVisualsAt(point);
+            return (hit?.GetType().Name ?? "<null>") + " | " +
+                string.Join(" < ", visuals.Take(4).Select(v =>
+                    v.GetType().Name + (v is Control { Name: { Length: > 0 } name } ? "#" + name : string.Empty)));
         }
 
         /// <summary>

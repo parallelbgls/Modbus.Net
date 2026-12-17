@@ -125,27 +125,24 @@ namespace Transport.ModScanSim.UiTests
                 SmokeUi.ActivateMenuItem(window, view.Single(m => (string?)m.Header == MenuConstants.ViewConfigBackground));
                 ColorConfigWindow bgDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 bgDialog.ViewModel.ColorHex = "#102030";
-                SmokeUi.Press(bgDialog, SmokeUi.ButtonByText(bgDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
-                    DialogStillOpen(bgDialog));
+                Assert.True(SmokeUi.PressUntil(bgDialog, SmokeUi.ButtonByText(bgDialog, ClassicText.OkButton),
+                    () => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)), DialogStillOpen(bgDialog));
                 Assert.Equal("#102030", shell.Appearance.BackgroundColor);
 
                 // Foreground
                 SmokeUi.ActivateMenuItem(window, view.Single(m => (string?)m.Header == MenuConstants.ViewConfigForeground));
                 ColorConfigWindow fgDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 fgDialog.ViewModel.ColorHex = "#FFFFFF";
-                SmokeUi.Press(fgDialog, SmokeUi.ButtonByText(fgDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
-                    DialogStillOpen(fgDialog));
+                Assert.True(SmokeUi.PressUntil(fgDialog, SmokeUi.ButtonByText(fgDialog, ClassicText.OkButton),
+                    () => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)), DialogStillOpen(fgDialog));
                 Assert.Equal("#FFFFFF", shell.Appearance.ForegroundColor);
 
                 // Status
                 SmokeUi.ActivateMenuItem(window, view.Single(m => (string?)m.Header == MenuConstants.ViewConfigStatus));
                 ColorConfigWindow statusDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 statusDialog.ViewModel.ColorHex = "#00FF00";
-                SmokeUi.Press(statusDialog, SmokeUi.ButtonByText(statusDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
-                    DialogStillOpen(statusDialog));
+                Assert.True(SmokeUi.PressUntil(statusDialog, SmokeUi.ButtonByText(statusDialog, ClassicText.OkButton),
+                    () => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)), DialogStillOpen(statusDialog));
                 Assert.Equal("#00FF00", shell.Appearance.StatusColor);
 
                 // Font
@@ -153,8 +150,8 @@ namespace Transport.ModScanSim.UiTests
                 FontConfigWindow fontDialog = SmokeUi.OwnedDialog<FontConfigWindow>(window);
                 fontDialog.ViewModel.FontFamilyText = "Courier New";
                 fontDialog.ViewModel.FontSizeText = "18";
-                SmokeUi.Press(fontDialog, SmokeUi.ButtonByText(fontDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<FontConfigWindow>(window)));
+                Assert.True(SmokeUi.PressUntil(fontDialog, SmokeUi.ButtonByText(fontDialog, ClassicText.OkButton),
+                    () => SmokeUi.NoDialogOpen<FontConfigWindow>(window)));
                 Assert.Equal("Courier New", shell.Appearance.FontFamily);
                 Assert.Equal(18, shell.Appearance.FontSize);
 
@@ -240,10 +237,24 @@ namespace Transport.ModScanSim.UiTests
             }
         }
 
-        /// <summary>对话框没关掉时的现场：确认/颜色文本/校验错误/可见性/归属窗口数。</summary>
-        private static string DialogStillOpen(ColorConfigWindow dialog) =>
-            $"dialog still open: confirmed={dialog.Confirmed}, colorHex='{dialog.ViewModel.ColorHex}', " +
-            $"error='{dialog.ViewModel.ErrorText}', isVisible={dialog.IsVisible}, " +
-            $"owned={(dialog.Owner as Window)?.OwnedWindows.Count}";
+        /// <summary>对话框没关掉时的现场：确认/颜色文本/校验错误/可见性/归属窗口数/点击点命中。</summary>
+        private static string DialogStillOpen(ColorConfigWindow dialog)
+        {
+            string state =
+                $"dialog still open: confirmed={dialog.Confirmed}, colorHex='{dialog.ViewModel.ColorHex}', " +
+                $"error='{dialog.ViewModel.ErrorText}', isVisible={dialog.IsVisible}, " +
+                $"owned={(dialog.Owner as Window)?.OwnedWindows.Count}";
+            try
+            {
+                Button ok = SmokeUi.ButtonByText(dialog, ClassicText.OkButton);
+                state += $", okBounds={ok.Bounds}, hit={SmokeUi.HitAt(dialog, SmokeUi.CentreOf(dialog, ok))}";
+            }
+            catch (Exception ex)
+            {
+                state += $", diag-failed={ex.GetType().Name}";
+            }
+
+            return state;
+        }
     }
 }
