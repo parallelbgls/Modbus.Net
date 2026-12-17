@@ -71,3 +71,13 @@
 # would rewrite LF to CRLF and create a REAL diff. Silence the attribute instead.
 ###############################################################################
 samples/Legacy/*/wwwroot/lib/** -text
+
+###############################################################################
+# Docs site Markdown: keep LF in the repository and working tree on all platforms.
+# (非站点文档如 adr/agents/evidence/ticket-ledger 不受此规则影响。)
+###############################################################################
+docs/index.md text eol=lf
+docs/guides/** text eol=lf
+docs/learn/** text eol=lf
+docs/quickstart/** text eol=lf
+docs/reference/** text eol=lf

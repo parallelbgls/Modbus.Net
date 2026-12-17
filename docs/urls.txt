@@ -6,8 +6,9 @@
 /#这套库解决什么
 /guides/
 /guides/#guides
-/guides/#主题
 /guides/#写一篇新-guide-的形状
+/guides/#已发布
+/guides/#已计划的主题按真实问题排序
 /guides/add-a-protocol
 /guides/add-a-protocol#1-写语料
 /guides/add-a-protocol#2-登记注册表

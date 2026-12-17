@@ -31,6 +31,26 @@ NS_GLOSS = {
     'Transport.Modbus.Server': 'Modbus 从站',
 }
 
+# 按命名空间映射到 Learn 的 home（技能 links.md：每条 entry 至少链一个 Learn 概念）
+NS_LEARN = {
+    'Transport': ('learn/index.md#device', 'Device'),
+    'Transport.Configuration': ('learn/advanced.md#configuration', 'Configuration'),
+    'Transport.Scheduling': ('learn/advanced.md#scheduling', 'Scheduling'),
+    'Transport.Server': ('learn/advanced.md#server', 'Server'),
+    'Transport.Simulation': ('learn/index.md#device', 'Device'),
+    'Transport.MSpec': ('learn/index.md#mspec-corpus', 'MSpec corpus'),
+    'Transport.MSpec.Ast': ('learn/index.md#mspec-corpus', 'MSpec corpus'),
+    'Transport.MSpec.Parser': ('learn/index.md#mspec-corpus', 'MSpec corpus'),
+    'Transport.MSpec.Runtime': ('learn/index.md#mspec-corpus', 'MSpec corpus'),
+    'Transport.MSpec.Compiled': ('learn/advanced.md#compiled-channel', 'Compiled channel'),
+    'Transport.MSpec.Server': ('learn/advanced.md#declaration-surface', 'Declaration surface'),
+    'Transport.Modbus': ('learn/index.md#protocolcodec', 'ProtocolCodec'),
+    'Transport.Modbus.Codec': ('learn/index.md#protocolcodec', 'ProtocolCodec'),
+    'Transport.Modbus.Configuration': ('learn/advanced.md#configuration', 'Configuration'),
+    'Transport.Modbus.Server': ('learn/advanced.md#server', 'Server'),
+}
+
+# 包级兜底（namespace 不在上表时用）
 LEARN = {
     'core': ('learn/index.md#device', 'Device'),
     'mspec': ('learn/index.md#mspec-corpus', 'MSpec corpus'),
@@ -82,7 +102,8 @@ def render(pkg, rows):
         if r['kind'] == 'enum' and r['enum_members']:
             out.append('成员：' + '、'.join(f'`{m}`' for m in r['enum_members']) + '。')
             out.append('')
-        out.append(f'概念：[Learn · {learn_title}](../{learn_anchor})。')
+        ns_anchor, ns_title = NS_LEARN.get(r['namespace'], (learn_anchor, learn_title))
+        out.append(f'概念：[Learn · {ns_title}](../{ns_anchor})。')
         out.append('')
     return '\n'.join(out) + '\n'
 
