@@ -72,8 +72,8 @@ CI（`.github/workflows/ci.yml`）：ubuntu + windows 双平台构建与测试�
 Release 打包 4 个 NuGet 库（Transport.Core / Transport.MSpec /
 Transport.Modbus / Transport.Modbus.Server，版本见 `Directory.Build.props`）。
 
-Legacy 示例（AnyType/CrossLamp/MachineJob/TripleAdd）依赖前端库 bootstrap@5.3.0
-（libman.json，构建时自动还原；离线环境可先执行 `libman restore`）。
+Legacy 示例（AnyType/CrossLamp/MachineJob/TripleAdd）的前端库 bootstrap@5.3.0
+随仓库跟踪在 `wwwroot/lib/bootstrap/`，构建期不需要还原（已移除 libman 构建项）。
 
 ## 许可证
 
