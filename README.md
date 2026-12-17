@@ -8,7 +8,8 @@
 Transport 是 Modbus.Net 的下一代重写版：高扩展性硬件通信平台，零泛型 API，全异步，
 支持 Modbus TCP/RTU/ASCII 主站与从站（服务端）。
 
-> 📖 **用户文档**：[Quick start](docs/quickstart/library.md) ·
+> 📖 **用户文档**：<https://parallelbgls.github.io/Transport/> ·
+> [Quick start](docs/quickstart/library.md) ·
 > [Learn](docs/learn/index.md) · [Reference](docs/reference/index.md)
 > （站点构建：`uvx --from "mkdocs-material>=9,<10" mkdocs serve`；文档门禁：`python tools/docs/check_docs.py all`）
 > 本 README 只讲仓库结构与构建；协作规范见 [`AGENTS.md`](AGENTS.md)，术语见 [`GLOSSARY.md`](GLOSSARY.md)。
@@ -20,6 +21,7 @@ Transport/
 ├── Transport.slnx                     # 解决方案（27 个项目）
 ├── AGENTS.md                          # Agent 协作指南（实测基线、约定、禁区）
 ├── .github/workflows/ci.yml           # CI：双平台构建+测试（ubuntu/windows）+ NuGet 打包
+├── .github/workflows/pages.yml        # GitHub Pages：mkdocs 构建并发布文档站点
 ├── src/                               # 5 个项目（4 个可打包 NuGet 库 + 1 个源生成器）
 │   ├── Transport.Core/                # 核心框架（传输、协议编解码、设备、连接池、调度抽象）
 │   ├── Transport.MSpec/               # MSpec 协议规范引擎（Protocols/plc4x/modbus.mspec，1.0 版）

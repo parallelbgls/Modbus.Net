@@ -1,5 +1,6 @@
 site_name: Transport
 site_description: .NET 工业通信库 —— 协议无关核心 + MSpec 编译式通道 + Modbus 全栈
+site_url: https://parallelbgls.github.io/Transport/
 docs_dir: docs
 site_dir: site
 use_directory_urls: true
