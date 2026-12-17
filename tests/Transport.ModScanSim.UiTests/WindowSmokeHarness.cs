@@ -120,6 +120,10 @@ namespace Transport.ModScanSim.UiTests
         /// </summary>
         public static void Press(Window window, Control target)
         {
+            // 慢机上刚 Show 的对话框内容可能还没完成布局（Bounds 为 0）：此时算出的
+            // "中心"落在空处，按钮收不到按下。先等布局落地再按。
+            Assert.True(PumpUntil(() => target.Bounds is { Width: > 0, Height: > 0 }),
+                $"{target.GetType().Name} has zero bounds — layout never ran before press");
             Point at = CentreOf(window, target);
             window.MouseDown(at, MouseButton.Left);
             window.MouseUp(at, MouseButton.Left);

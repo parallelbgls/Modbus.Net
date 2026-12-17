@@ -126,7 +126,8 @@ namespace Transport.ModScanSim.UiTests
                 ColorConfigWindow bgDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 bgDialog.ViewModel.ColorHex = "#102030";
                 SmokeUi.Press(bgDialog, SmokeUi.ButtonByText(bgDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)));
+                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
+                    DialogStillOpen(bgDialog));
                 Assert.Equal("#102030", shell.Appearance.BackgroundColor);
 
                 // Foreground
@@ -134,7 +135,8 @@ namespace Transport.ModScanSim.UiTests
                 ColorConfigWindow fgDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 fgDialog.ViewModel.ColorHex = "#FFFFFF";
                 SmokeUi.Press(fgDialog, SmokeUi.ButtonByText(fgDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)));
+                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
+                    DialogStillOpen(fgDialog));
                 Assert.Equal("#FFFFFF", shell.Appearance.ForegroundColor);
 
                 // Status
@@ -142,7 +144,8 @@ namespace Transport.ModScanSim.UiTests
                 ColorConfigWindow statusDialog = SmokeUi.OwnedDialog<ColorConfigWindow>(window);
                 statusDialog.ViewModel.ColorHex = "#00FF00";
                 SmokeUi.Press(statusDialog, SmokeUi.ButtonByText(statusDialog, ClassicText.OkButton));
-                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)));
+                Assert.True(SmokeUi.PumpUntil(() => SmokeUi.NoDialogOpen<ColorConfigWindow>(window)),
+                    DialogStillOpen(statusDialog));
                 Assert.Equal("#00FF00", shell.Appearance.StatusColor);
 
                 // Font
@@ -236,5 +239,11 @@ namespace Transport.ModScanSim.UiTests
                 Directory.Delete(dir, recursive: true);
             }
         }
+
+        /// <summary>对话框没关掉时的现场：确认/颜色文本/校验错误/可见性/归属窗口数。</summary>
+        private static string DialogStillOpen(ColorConfigWindow dialog) =>
+            $"dialog still open: confirmed={dialog.Confirmed}, colorHex='{dialog.ViewModel.ColorHex}', " +
+            $"error='{dialog.ViewModel.ErrorText}', isVisible={dialog.IsVisible}, " +
+            $"owned={(dialog.Owner as Window)?.OwnedWindows.Count}";
     }
 }

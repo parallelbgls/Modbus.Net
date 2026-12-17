@@ -51,6 +51,40 @@ namespace Transport.Core.Tests
         }
 
         [Fact]
+        public async Task ConnectAsync_WithInfiniteTimeouts_ShouldConnect()
+        {
+            // Timeout.Infinite (-1) 直接赋给 Socket 超时在 Linux 上抛 EINVAL（Windows 允许），
+            // 传输层须跳过非正值——新建 socket 的默认就是无限等待。
+            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+            try
+            {
+                TcpTransportOptions options = new TcpTransportOptions
+                {
+                    Host = "127.0.0.1",
+                    Port = port,
+                    ReadTimeoutMs = Timeout.Infinite,
+                    WriteTimeoutMs = Timeout.Infinite,
+                };
+                NullLogger<TcpTransport> logger = NullLogger<TcpTransport>.Instance;
+                TcpTransport transport = new TcpTransport(options, logger);
+
+                Task connectTask = transport.ConnectAsync();
+                using TcpClient client = await listener.AcceptTcpClientAsync();
+                await connectTask;
+
+                Assert.True(transport.IsConnected);
+                await transport.DisposeAsync();
+            }
+            finally
+            {
+                listener.Stop();
+            }
+        }
+
+        [Fact]
         public async Task ConnectAsync_ToInvalidHost_ShouldThrow()
         {
             TcpTransportOptions options = new TcpTransportOptions

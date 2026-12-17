@@ -118,8 +118,17 @@ namespace Transport
                 // zero-copy Span send fast path — which must write synchronously
                 // because a ref struct cannot cross an await — stays bounded instead
                 // of blocking forever on a stalled peer.
-                _client.SendTimeout = _options.WriteTimeoutMs;
-                _client.ReceiveTimeout = _options.ReadTimeoutMs;
+                // 只落正值：Linux 上设负值（Timeout.Infinite = -1）会得 EINVAL，
+                // 而新建 socket 的默认就是无限等待，跳过与 -1 语义等价。
+                if (_options.WriteTimeoutMs > 0)
+                {
+                    _client.SendTimeout = _options.WriteTimeoutMs;
+                }
+
+                if (_options.ReadTimeoutMs > 0)
+                {
+                    _client.ReceiveTimeout = _options.ReadTimeoutMs;
+                }
 
                 _stream = _client.GetStream();
                 _logger.LogDebug("Connected to {Host}:{Port}", _options.Host, _options.Port);

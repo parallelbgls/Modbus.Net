@@ -16,6 +16,7 @@ namespace Transport.ModScanSim.Tests
     ///         <item>下一次请求落在 Scan Rate 网格上（固定速率），不是「上一次完成后 + interval」。</item>
     ///     </list>
     /// </summary>
+    [Collection("timing-sensitive")]
     public class ModScanPollTimingSemanticsTests
     {
         private const string TimeoutText = "** MODBUS Message TIME-OUT **";

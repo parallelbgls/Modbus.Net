@@ -28,8 +28,8 @@ Transport/
 │       └── Modbus/                    # 协议家族层（与完整仓库同路径，后续家族平级并列）
 │           ├── Transport.Modbus/          # Modbus TCP/RTU/ASCII 主站编解码 + ModbusDevice
 │           └── Transport.Modbus.Server/   # Modbus TCP/RTU/ASCII 从站服务端 + DataStore
-├── tests/                             # 9 个项目（2182 个测试，8 个可运行套件）
-│   ├── Transport.Core.Tests/          # 329 tests（Span 收发契约/FrameReader 成帧/串口读超时/串口流控与清缓冲/调度器/虚拟串口/配置）
+├── tests/                             # 9 个项目（2183 个测试，8 个可运行套件）
+│   ├── Transport.Core.Tests/          # 330 tests（Span 收发契约/FrameReader 成帧/串口读超时/串口流控与清缓冲/调度器/虚拟串口/配置）
 │   ├── Transport.Integration.Tests/   # 7 tests（配置驱动端到端：样例配置加载/逐字段绑定/枚举两写法/JsonElement 回退）
 │   ├── Transport.MSpec.Tests/         # 318 tests（解析器/编译式门面/帧长锁/known-vectors/语料门）
 │   ├── Transport.Modbus.Tests/        # 525 tests

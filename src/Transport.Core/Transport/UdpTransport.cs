@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
 
@@ -93,9 +94,17 @@ namespace Transport
             {
                 _client = new UdpClient(_options.LocalPort);
                 _client.Connect(_options.Host, _options.Port);
-                // Socket 级超时约束 Span 同步发送路径（与 TcpTransport 同构）
-                _client.Client.SendTimeout = _options.WriteTimeoutMs;
-                _client.Client.ReceiveTimeout = _options.ReadTimeoutMs;
+                // Socket 级超时约束 Span 同步发送路径（与 TcpTransport 同构）。
+                // 只落正值：Linux 上设负值（Timeout.Infinite = -1）会得 EINVAL，而新 socket 默认就是无限等待。
+                if (_options.WriteTimeoutMs > 0)
+                {
+                    _client.Client.SendTimeout = _options.WriteTimeoutMs;
+                }
+
+                if (_options.ReadTimeoutMs > 0)
+                {
+                    _client.Client.ReceiveTimeout = _options.ReadTimeoutMs;
+                }
                 _connected = true;
                 _logger.LogDebug("UDP client bound to local port, connected to {Host}:{Port}", _options.Host, _options.Port);
                 return Task.CompletedTask;
@@ -156,11 +165,11 @@ namespace Transport
         ///             <item>0 字节 → <see cref="ErrorCode.ConnectionLost" /></item>
         ///             <item>不足 count → <see cref="ErrorCode.InvalidFrame" />（数据报比声明的帧短，
         ///                 是协议错误而非"再等等"——同一数据报内不会再来更多字节）</item>
-        ///             <item>多于 count → <see cref="ErrorCode.InvalidFrame" />。**实测（Windows）**：
-        ///                 socket 不截断，而是抛 <see cref="SocketError.MessageSize" /> 并**丢弃该数据报**，
-        ///                 多出的字节不可恢复，故帧已无法还原。这与既有
-        ///                 <see cref="ReceiveAsync(Memory{byte}, CancellationToken)" /> 注释里
-        ///                 设想的"超出缓冲的部分按协议栈语义截断"**不符**，以实测为准。</item>
+        ///             <item>多于 count → <see cref="ErrorCode.InvalidFrame" />。两个平台表现不同：
+        ///                 Windows 抛 <see cref="SocketError.MessageSize" /> 并丢弃该数据报；Linux 静默截断
+        ///                 到缓冲长度。本实现固定给 socket 至少 <c>count + 1</c> 字节的接收窗口，
+        ///                 于是截断后返回 <c>received &gt; count</c> 同样能判定"数据报更长"。
+        ///                 多出的字节不可恢复，故帧已无法还原。</item>
         ///         </list>
         ///         推论：UDP 上调用方必须按 <see cref="ITransport.ReceiveCapacity" />（默认 65507，
         ///         IPv4 UDP 载荷上限）分配缓冲，才能容纳任意合法数据报。
@@ -191,47 +200,80 @@ namespace Transport
                 using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeoutCts.CancelAfter(_options.ReadTimeoutMs);
 
-                int received;
+                // 窗口至少 count + 1 字节：Windows 在缓冲小于数据报时抛 MessageSize；
+                // Linux 静默截断到窗口长度，此时返回 count + 1 > count 同样判"数据报更长"。
+                byte[]? scratch = null;
                 try
                 {
-                    received = await _client!.Client.ReceiveAsync(buffer, SocketFlags.None, timeoutCts.Token);
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    throw new TransportException(ErrorCode.Timeout,
-                        $"Receive of {count} bytes on {ConnectionToken} timed out ({_options.ReadTimeoutMs}ms)");
-                }
-                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.MessageSize)
-                {
-                    // 实测（Windows）：缓冲小于数据报时**不是截断**，而是抛 MessageSize，
-                    // 且该数据报被丢弃、多出的字节不可恢复。
-                    // 数据报原子 → 比声明帧长就是协议错误，与"短于帧长"同等对待。
-                    throw new TransportException(ErrorCode.InvalidFrame,
-                        $"UDP datagram on {ConnectionToken} is larger than the {count} bytes requested; " +
-                        $"datagrams are atomic and the excess bytes are discarded by the socket, " +
-                        $"so the frame cannot be recovered", ex);
-                }
-                catch (SocketException ex)
-                {
-                    throw new TransportException(ErrorCode.ConnectionLost, $"UDP error on {ConnectionToken}", ex);
-                }
+                    Memory<byte> receiveBuffer = buffer;
+                    if (buffer.Length <= count)
+                    {
+                        scratch = ArrayPool<byte>.Shared.Rent(count + 1);
+                        receiveBuffer = scratch.AsMemory(0, count + 1);
+                    }
 
-                if (received == 0)
-                {
-                    throw new TransportException(ErrorCode.ConnectionLost,
-                        $"No datagram received on {ConnectionToken}");
-                }
+                    int received;
+                    try
+                    {
+                        received = await _client!.Client.ReceiveAsync(receiveBuffer, SocketFlags.None, timeoutCts.Token);
+                    }
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                    {
+                        throw new TransportException(ErrorCode.Timeout,
+                            $"Receive of {count} bytes on {ConnectionToken} timed out ({_options.ReadTimeoutMs}ms)");
+                    }
+                    catch (SocketException ex) when (ex.SocketErrorCode == SocketError.MessageSize)
+                    {
+                        // Windows：缓冲小于数据报时抛 MessageSize，该数据报被丢弃、多出的字节不可恢复。
+                        // 数据报原子 → 比声明帧长就是协议错误，与"短于帧长"同等对待。
+                        throw new TransportException(ErrorCode.InvalidFrame,
+                            $"UDP datagram on {ConnectionToken} is larger than the {count} bytes requested; " +
+                            $"datagrams are atomic and the excess bytes are discarded by the socket, " +
+                            $"so the frame cannot be recovered", ex);
+                    }
+                    catch (SocketException ex)
+                    {
+                        throw new TransportException(ErrorCode.ConnectionLost, $"UDP error on {ConnectionToken}", ex);
+                    }
 
-                if (received < count)
-                {
-                    // 数据报原子：短于声明帧长就是协议错误，不是"再等等"
-                    throw new TransportException(ErrorCode.InvalidFrame,
-                        $"UDP datagram on {ConnectionToken} carried {received} bytes, " +
-                        $"fewer than the {count} requested; datagrams are atomic so the remainder " +
-                        $"will never arrive");
-                }
+                    if (received == 0)
+                    {
+                        throw new TransportException(ErrorCode.ConnectionLost,
+                            $"No datagram received on {ConnectionToken}");
+                    }
 
-                return count;
+                    if (received < count)
+                    {
+                        // 数据报原子：短于声明帧长就是协议错误，不是"再等等"
+                        throw new TransportException(ErrorCode.InvalidFrame,
+                            $"UDP datagram on {ConnectionToken} carried {received} bytes, " +
+                            $"fewer than the {count} requested; datagrams are atomic so the remainder " +
+                            $"will never arrive");
+                    }
+
+                    if (received > count)
+                    {
+                        // Linux：接收窗口只有 count + 1，截断后的返回值超过 count 即数据报更长
+                        throw new TransportException(ErrorCode.InvalidFrame,
+                            $"UDP datagram on {ConnectionToken} is larger than the {count} bytes requested; " +
+                            "datagrams are atomic and the excess bytes are discarded by the socket, " +
+                            "so the frame cannot be recovered");
+                    }
+
+                    if (scratch is not null)
+                    {
+                        receiveBuffer.Span[..count].CopyTo(buffer.Span[..count]);
+                    }
+
+                    return count;
+                }
+                finally
+                {
+                    if (scratch is not null)
+                    {
+                        ArrayPool<byte>.Shared.Return(scratch);
+                    }
+                }
             }
             finally
             {
