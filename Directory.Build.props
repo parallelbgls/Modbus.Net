@@ -25,8 +25,8 @@
          届时以实际地址复核本二值。另：GitHub 已存在第三方 `Transport` 仓（≈1.0k stars，archived
          2026-08-28，非 parallelbgls 账号，用户报告 2026-10-15）——owner 不同
          故 URL 路径不冲突，但同名检索/品牌混淆风险已知。详见 CHANGELOG.md 历史说明。 -->
-    <PackageProjectUrl>https://github.com/parallelbgls/Transport</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/parallelbgls/Transport</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/parallelbgls/transport</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/parallelbgls/transport</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>

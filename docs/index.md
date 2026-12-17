@@ -32,7 +32,5 @@ Transport 把这几件事分层处理，协议之间的差别压进 [MSpec 语�
 
 ## 文档边界 {#文档边界}
 
-本站在讲**怎么用**这个库。仓库自身的协作规范、范围裁决与术语表在
-[`AGENTS.md`](https://github.com/parallelbgls/Transport/blob/dev/AGENTS.md)、
-[`SCOPE.md`](https://github.com/parallelbgls/Transport/blob/dev/SCOPE.md)、
-[`GLOSSARY.md`](https://github.com/parallelbgls/Transport/blob/dev/GLOSSARY.md) —— 那是给贡献者的，不是给用户的。
+本站在讲**怎么用**这个库；仓库结构、构建方式与许可证见
+[README](https://github.com/parallelbgls/transport#readme)。
