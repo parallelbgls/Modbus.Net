@@ -5,6 +5,12 @@ docs_dir: docs
 site_dir: site
 use_directory_urls: true
 
+# 渲染期把 ` ```csharp signature ` 围栏归一化为 `csharp`（pymdownx.highlight 的围栏校验
+# 不认多词 info string，会整段渲染失败）；源文件的 `csharp signature` 约定与
+# tools/docs/check_docs.py 的 signatures 门禁不变。
+hooks:
+  - tools/docs/mkdocs_hook.py
+
 theme:
   name: material
   language: zh

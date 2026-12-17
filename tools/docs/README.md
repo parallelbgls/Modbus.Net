@@ -42,3 +42,6 @@ python tools/docs/check_docs.py urls --write # 首次生成 / 确认无历史 UR
   这能抓住改名/改参数，抓不住「注释性签名」（不会有人把注释写进签名块）。
 - `crosslinks` 只看反引号包住的**单个标识符**（`` `Name` ``），并逐行要求该行有指向
   `reference/*.md#name` 的链接；`Type.Member` 写法与 ``` 代码块内的提及不参与判定。
+- 多词代码围栏 info string（`csharp signature` / `csharp standalone`）是给门禁用标记，pymdownx.highlight
+  不认，直接在 mkdocs 渲染会整段失效；`mkdocs.yml` 的 `hooks` 挂 `tools/docs/mkdocs_hook.py`，只在渲染期
+  把这类围栏归一化成 `csharp`（源文件与门禁不变）。
